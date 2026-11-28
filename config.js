@@ -20,20 +20,21 @@ window.GAME_CONFIG = {
   // projects or "https://api-in.mixpanel.com" for India-residency projects.
   MIXPANEL_API_HOST: "https://api-eu.mixpanel.com",   // project 4078385 is an EU-residency project
 
-  // Firebase (Firestore score store + Firebase Analytics). null = not connected yet.
-  // TODO(Firebase): paste your web app config from Firebase console → Project settings →
-  //   Your apps → Web app → "SDK setup and configuration" → Config, e.g.
-  // FIREBASE_CONFIG: { apiKey: "...", authDomain: "xxx.firebaseapp.com", projectId: "xxx",
-  //                    storageBucket: "xxx.appspot.com", messagingSenderId: "...",
-  //                    appId: "1:...:web:...", measurementId: "G-XXXXXXX" },
-  // (This config is public by design — security comes from firestore.rules.)
-  // While it is null, scores go to the Render API below; if that is unreachable,
-  // the leaderboard runs in demo mode (dummy players + this device's scores).
-  FIREBASE_CONFIG: null,
+  // Firebase (Firestore score store). Public web config — security comes from firestore.rules.
+  // Same project as FIREBASE_WEB_CONFIG below. Primary score store as of 28 Nov 2026.
+  // (measurementId is intentionally omitted here; GA stays on gtag + G-5H41CS4QKG.)
+  FIREBASE_CONFIG: {
+    apiKey: "AIzaSyBatL8-8HQkfZjd_Uzw_0iarbOqk2uvr8s",
+    authDomain: "mango-catch.firebaseapp.com",
+    projectId: "mango-catch",
+    storageBucket: "mango-catch.firebasestorage.app",
+    messagingSenderId: "634482852575",
+    appId: "1:634482852575:web:50b706ba6d9f2692071f6a"
+  },
 
   // Firebase project "mango-catch" (web app "Mango Catch Web") used ONLY for observability:
   // Performance Monitoring (traces, page load, network) + Analytics (when measurementId is set).
-  // This is deliberately separate from FIREBASE_CONFIG above, so scores STAY on the Render API.
+  // Performance / Analytics SDK only. Scores use FIREBASE_CONFIG (Firestore) above.
   // The Firebase web config is public by design (it identifies the project; it is not a secret).
   FIREBASE_WEB_CONFIG: {
     apiKey: "AIzaSyBatL8-8HQkfZjd_Uzw_0iarbOqk2uvr8s",

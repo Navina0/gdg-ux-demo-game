@@ -1,7 +1,7 @@
 /* Score store abstraction used by the game, scan.html and leaderboard.html.
  *   1. FIREBASE_CONFIG set in config.js  → Cloud Firestore (collection "scores", rules in firestore.rules)
- *   2. otherwise                          → the Render API (lb.js, server-validated) if it answers
- *   3. if Render is unreachable           → demo mode: dummy players + scores saved on this device
+ *   2. if Firestore is unreachable        → the Render API (read-only fallback; new scores are not written there)
+ *   3. if Render is also unreachable      → demo mode: dummy players + scores saved on this device
  * Dummy players come from dummy_players.json and are merged client-side (never written to a store).
  * The only player input stored is the display name typed on the start screen, sent with the
  * FINAL score only (same rule as the server: 1–20 letters/marks/digits/space . _ ' -, else "Player").
@@ -14,6 +14,21 @@
   // to Cloud Firestore project "mango-catch" with the same rule-validated shape, so Firestore builds up real data
   // and can become the primary store later by setting FIREBASE_CONFIG. Never affects gameplay or the Render path.
   var FBM = (!FB && C.FIREBASE_WEB_CONFIG && C.FIREBASE_MIRROR !== false) ? C.FIREBASE_WEB_CONFIG : null;
+  // Hide test/bot runs on every board that uses this store (main + session).
+  var TEST_NAME = /^\s*(test bot|test_|pwtest|pw|obs check)/i;
+  function hiddenPlayer(e) {
+    if (e && e.dummy) return false;
+    var n = e && e.name;
+    if (n == null || String(n).trim() === "") return true;
+    return TEST_NAME.test(String(n));
+  }
+  function visibleReal(real) { return (real || []).filter(function (e) { return !hiddenPlayer(e); }); }
+  // Original play times for scores migrated from Render (Firestore rules force created_at = now).
+  var migratedAt = {};
+  var migratedAtP = fetch("migrated_at.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (d) { migratedAt = d || {}; return migratedAt; })
+    .catch(function () { return {}; });
+  function withMeta(fn) { return Promise.all([dummiesP, migratedAtP]).then(function (a) { return fn(a[0]); }); }
   var FB_VER = "10.12.2", LOCAL_KEY = "mc_local_scores";
   var DEFAULT_NAME = "Player", NAME_RE = /^[\p{L}\p{M}\p{N} ._'-]+$/u;
   function cleanName(v) {   // mirrors server/index.js cleanName and the firestore.rules size check
@@ -81,6 +96,7 @@
     docs.forEach(function (d) {
       var x = d.data ? d.data() : d; if (x.dummy) return;
       var at = x.created_at && x.created_at.toMillis ? x.created_at.toMillis() : Date.now();
+      if (migratedAt[x.session_id]) at = +migratedAt[x.session_id];
       var cur = bySess[x.session_id];
       var cand = { pid: x.session_id, name: x.name, score: x.score, hints_used: x.hints_used, level: x.level, level_scores: x.level_scores, at: at, final: !!x.final };
       if (!cur || (cand.final && !cur.final) || (cand.final === cur.final && cand.score + cand.level * 1000 > cur.score + cur.level * 1000)) bySess[x.session_id] = cand;
@@ -107,33 +123,42 @@
 
   var renderOk = null; // null = unknown, true/false after the last attempt
   function readOnce() {
-    return dummiesP.then(function (dum) {
+    return withMeta(function (dum) {
+      function fromRender() {
+        return renderRead().then(function (real) { renderOk = true; return rankAll(visibleReal(real), dum, "render", FB ? "fallback" : "ok"); },
+          function () { renderOk = false; return rankAll(localRead(), dum, "local", "demo"); });
+      }
       if (FB) return fb().then(function (f) { return f.fs.getDocs(fsQuery(f)); })
-        .then(function (snap) { return rankAll(fsDocsToEntries(snap.docs), dum, "firestore"); });
-      return renderRead().then(function (real) { renderOk = true; return rankAll(real, dum, "render"); },
-        function () { renderOk = false; return rankAll(localRead(), dum, "local", "demo"); });
+        .then(function (snap) { return rankAll(visibleReal(fsDocsToEntries(snap.docs)), dum, "firestore"); },
+          function (err) { console.warn("Firestore read failed:", err && err.code); return fromRender(); });
+      return fromRender();
     });
   }
 
   // Live updates: Firestore onSnapshot, otherwise poll every ~10 s.
   function subscribe(cb) {
-    dummiesP.then(function (dum) {
+    withMeta(function (dum) {
+      function pollRender() {
+        var busy = false;
+        function tick() {
+          if (busy) return; busy = true;
+          var wake = setTimeout(function () { if (renderOk === null) cb(rankAll([], dum, "render", "waking")); }, 2500);
+          renderRead().then(function (real) { renderOk = true; cb(rankAll(visibleReal(real), dum, "render", FB ? "fallback" : "ok")); },
+            function () { renderOk = false; cb(rankAll(localRead(), dum, "local", "demo")); })
+            .then(function () { clearTimeout(wake); busy = false; });
+        }
+        tick(); setInterval(tick, 10000);
+      }
       if (FB) {
         cb(rankAll([], dum, "firestore", "loading"));
         fb().then(function (f) {
-          f.fs.onSnapshot(fsQuery(f), function (snap) { cb(rankAll(fsDocsToEntries(snap.docs), dum, "firestore")); },
-            function (err) { console.warn("Firestore read failed:", err && err.code); cb(rankAll(localRead(), dum, "local", "demo")); });
-        }, function () { cb(rankAll(localRead(), dum, "local", "demo")); });
+          f.fs.onSnapshot(fsQuery(f), function (snap) { cb(rankAll(visibleReal(fsDocsToEntries(snap.docs)), dum, "firestore")); },
+            function (err) { console.warn("Firestore read failed:", err && err.code); pollRender(); });
+        }, function () { pollRender(); });
         return;
       }
-      var busy = false;
-      function tick() {
-        if (busy) return; busy = true;
-        var wake = setTimeout(function () { if (renderOk === null) cb(rankAll([], dum, "render", "waking")); }, 2500);
-        readOnce().then(function (v) { cb(v); }).then(function () { clearTimeout(wake); busy = false; });
-      }
-      cb(rankAll([], dum, FB ? "firestore" : "render", "loading"));
-      tick(); setInterval(tick, 10000);
+      cb(rankAll([], dum, "render", "loading"));
+      pollRender();
     });
   }
 

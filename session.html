@@ -51,12 +51,12 @@ tr.top td{background:#fff8e1}
   </div>
   <a class="back" href="./" id="play">🥭 Play Mango Catch</a>
 </div>
-<script src="avatar.js?v=20261030c"></script>
+<script src="avatar.js?v=20261128b"></script>
+<script src="config.js?v=20261128b"></script>
+<script src="scores.js?v=20261128b"></script>
 <script>
 (function () {
-  var API = "https://mango-catch-api.onrender.com";
   var DEFAULT_SINCE = Date.parse("2026-10-31T15:37:00+05:30");   // GDG Salem session start (cleared after test) = 1793441220000
-  var TEST_NAME = /^\s*(test bot|test_|pwtest|pw|obs check)/i;    // our own test/bot runs
   var L = {
     en: { title: "🏆 GDG Salem · Live Session Leaderboard", sub: "Scores since {t} · Adjusted = Score − 5 × Hint clicks",
           rank: "Rank", player: "Player · Score", hints: "Hint clicks", adj: "Adjusted", levels: "Levels",
@@ -112,27 +112,26 @@ tr.top td{background:#fff8e1}
     $("count").textContent = last ? tr("players", { n: list.length }) : "";
     $("updated").textContent = lastAt ? tr("updated", { t: lastAt.toLocaleTimeString() }) : "";
   }
-  var timer;
-  function load() {
-    clearTimeout(timer);
-    var ctl = window.AbortController ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 75000);
-    var slow = setTimeout(function () { if (!last) { status = "waking"; render(); } }, 4000);   // Render cold start
-    fetch(API + "/leaderboard?_=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { if (!r.ok) throw new Error("http_" + r.status); return r.json(); })
-      .then(function (j) {
-        if (!j || !j.ok || !Array.isArray(j.entries)) throw new Error("bad");
-        last = j.entries.filter(function (e) {
-          return typeof e.at === "number" && e.at >= since && !TEST_NAME.test(e.name || "");
-        });   // server order = Adjusted desc, Score desc, fewer hints, earlier
-        lastAt = new Date(); status = "loading";
-        timer = setTimeout(load, 10000);
-      })
-      .catch(function () { if (!last) status = "error"; timer = setTimeout(load, 5000); })
-      .then(function () { clearTimeout(to); clearTimeout(slow); render(); });
+  // Firestore primary via scores.js (Render is read fallback if Firestore fails).
+  // Cutoff uses original play times for migrated scores (migrated_at.json).
+  function inSession(e) {
+    return !e.dummy && typeof e.at === "number" && e.at >= since;
   }
+  function apply(v) {
+    if (v.state === "loading" && !last) { status = "loading"; render(); return; }
+    if (v.state === "waking" && !last) { status = "waking"; render(); return; }
+    if (v.state === "demo" && !last) { status = "error"; render(); return; }
+    var list = (v.entries || []).filter(inSession);
+    // scores.js already ranks the full board; re-rank this session slice
+    list = list.slice().sort(function (a, b) {
+      return b.adjusted - a.adjusted || b.score - a.score || a.hints - b.hints || a.at - b.at;
+    });
+    last = list; lastAt = new Date(); status = "loading"; render();
+  }
+  if (window.Scores && Scores.subscribe) Scores.subscribe(apply);
+  else { status = "error"; }
   $("lang").onclick = function () { lang = lang === "en" ? "ta" : "en"; try { localStorage.setItem("lang", lang); } catch (e) {} render(); };
-  render(); load();
+  render();
 })();
 </script>
 </body>
