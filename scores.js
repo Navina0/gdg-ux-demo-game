@@ -10,6 +10,10 @@
   var C = window.GAME_CONFIG || {};
   var P = C.HINT_PENALTY || 5, LEVELS = C.LEVELS || 2;
   var FB = C.FIREBASE_CONFIG || null;
+  // Firestore MIRROR: while the Render API stays the primary store, every run is also written (best effort, silent)
+  // to Cloud Firestore project "mango-catch" with the same rule-validated shape, so Firestore builds up real data
+  // and can become the primary store later by setting FIREBASE_CONFIG. Never affects gameplay or the Render path.
+  var FBM = (!FB && C.FIREBASE_WEB_CONFIG && C.FIREBASE_MIRROR !== false) ? C.FIREBASE_WEB_CONFIG : null;
   var FB_VER = "10.12.2", LOCAL_KEY = "mc_local_scores";
   var DEFAULT_NAME = "Player", NAME_RE = /^[\p{L}\p{M}\p{N} ._'-]+$/u;
   function cleanName(v) {   // mirrors server/index.js cleanName and the firestore.rules size check
@@ -25,7 +29,9 @@
       import("https://www.gstatic.com/firebasejs/" + FB_VER + "/firebase-app.js"),
       import("https://www.gstatic.com/firebasejs/" + FB_VER + "/firebase-firestore.js")
     ]).then(function (m) {
-      var app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(FB);
+      var app;
+      if (FB) app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(FB);
+      else { try { app = m[0].getApp("scores-mirror"); } catch (e) { app = m[0].initializeApp(FBM, "scores-mirror"); } }
       var db = m[1].getFirestore(app);
       if (C.FIRESTORE_EMULATOR) { var hp = String(C.FIRESTORE_EMULATOR).split(":"); m[1].connectFirestoreEmulator(db, hp[0], +hp[1]); } // local testing only
       return { fs: m[1], db: db };
@@ -154,6 +160,10 @@
       return f.fs.setDoc(f.fs.doc(f.db, "scores", id), doc);
     });
   }
+  function mirror(r, state, final) {   // fire-and-forget Firestore copy of a run (see FBM above)
+    if (!FBM || !r) return;
+    try { fsWrite(r, state, final).catch(function (e) { console.warn("firestore mirror skipped:", e && e.code); }); } catch (e) {}
+  }
   function rankOf(pid) {
     return readOnce().then(function (v) {
       var me = v.entries.filter(function (e) { return e.pid === pid; })[0];
@@ -174,7 +184,7 @@
       if (!run) return;
       while (run.marks.length <= state.levelsCompleted) run.marks.push(state.score);
       if (FB) fsWrite(run, state, false).catch(function (e) { console.warn("progress save failed:", e && e.code); });
-      else if (window.LB) LB.progress(state);
+      else { if (window.LB) LB.progress(state); mirror(run, Object.assign({}, state), false); }
     },
     // Resolves { ok, store, rank, adjustedScore, firstFinisher, error }
     finish: function (state) {
@@ -205,6 +215,7 @@
       }
       if (!window.LB || !LB.api) return local();
       return LB.finish(state).then(function (res) {
+        if (res && res.ok) mirror(r, state, true);
         if (res && res.ok) return rankOf(res.pid).then(function (k) {
           return { ok: true, store: "render", adjustedScore: res.adjustedScore, rank: k.rank || res.rank, firstFinisher: !!res.firstFinisher }; });
         var err = (res && res.error) || "offline";

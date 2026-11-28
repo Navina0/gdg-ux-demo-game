@@ -11,6 +11,22 @@
   var st = { running: false, paused: false, level: 1, score: 0, lives: C.LIVES, timeLeft: C.LEVEL_SECONDS,
              items: [], last: 0, spawnAcc: 0, sound: true, startedAt: 0, hintsUsed: 0 };
   var best = +(localStorage.getItem("best") || 0);
+  // v2 enhancements: remembered sound preference, haptics, combo streak (visual only: scoring is unchanged)
+  try { if (localStorage.getItem("sound") === "off") { st.sound = false; $("btnSound").setAttribute("data-i18n", "soundOff"); } } catch (e) {}
+  function buzz(p) { if (st.sound && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+  function setCombo(n) {
+    st.streak = n; var el = $("combo"); if (!el) return;
+    if (n >= 3) { el.textContent = "🔥 ×" + n; el.classList.add("show"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+    else el.classList.remove("show");
+  }
+  function comboHit() {
+    setCombo((st.streak || 0) + 1);
+    if (st.streak > (st.bestStreak || 0)) st.bestStreak = st.streak;
+    if (st.streak % 5 === 0) {
+      toast(fill("comboMsg", { n: st.streak }), 900); beep(520 + Math.min(st.streak, 30) * 12, 0.18); buzz([15, 30, 15]);
+      track("combo_milestone", { streak: st.streak, level: st.level }); cl("event", "combo_milestone");
+    }
+  }
   $("bestScore").textContent = best; $("levels").textContent = C.LEVELS;
 
   // ---------- player name (local only: never sent to analytics or the leaderboard) ----------
@@ -32,6 +48,7 @@
   window.onLangApplied = function () {
     if (!$("playerName")) return;
     showName();
+    var nbe = $("newBest"); if (nbe && !nbe.hidden) nbe.textContent = nbe.dataset.isNew ? t("newBest") : fill("yourBest", { n: nbe.dataset.best });
     if ($("over").classList.contains("show")) $("overName").textContent = fill("wellPlayed", { name: playerName(), n: st.score });
   };
 
@@ -91,11 +108,11 @@
 
   function hit(it) {
     if (!st.running || st.paused) return;
-    if (it.kind === "chilli") { cl("event", "chilli_hit"); st.lives--; beep(160, 0.25); popText(it, "−❤️", "#ff5252"); if (navigator.vibrate) navigator.vibrate(60); }
+    if (it.kind === "chilli") { cl("event", "chilli_hit"); st.lives--; setCombo(0); beep(160, 0.25); popText(it, "−❤️", "#ff5252"); buzz(80); }
     else if (it.kind === "apple") {   // −2 points, no life lost; never below the score banked at the start of this level (level score ≥ 0)
-      st.score = Math.max(st.score - 2, st.levelStartScore || 0); beep(220, 0.2); popText(it, "−2", "#ff8a65");
+      st.score = Math.max(st.score - 2, st.levelStartScore || 0); beep(220, 0.2); popText(it, "−2", "#ff8a65"); setCombo(0); buzz(40);
     }
-    else { var pts = it.kind === "gold" ? 3 : 1; st.score += pts; beep(it.kind === "gold" ? 990 : 660); popText(it, "+" + pts, it.kind === "gold" ? "gold" : "#fff"); }
+    else { var pts = it.kind === "gold" ? 3 : 1; st.score += pts; comboHit(); buzz(it.kind === "gold" ? [10, 20, 10] : 8); beep(it.kind === "gold" ? 990 : 660); popText(it, "+" + pts, it.kind === "gold" ? "gold" : "#fff"); }
     it.el.remove(); st.items.splice(st.items.indexOf(it), 1); hud();
     if (st.lives <= 0) endGame("out_of_lives");
   }
@@ -124,7 +141,7 @@
   function startLevel() {
     endLevelTrace("abandoned");
     if (window.OBS) levelTrace = OBS.trace("level_play", { level: st.level, mode: st.mode || "classic" });
-    st.timeLeft = C.LEVEL_SECONDS; st.last = 0; st.spawnAcc = 0; st.running = true; st.paused = false; st.levelStartScore = st.score;
+    st.timeLeft = C.LEVEL_SECONDS; st.last = 0; st.spawnAcc = 0; st.running = true; st.paused = false; st.levelStartScore = st.score; setCombo(0);
     track("level_started", { level: st.level });
     setScreen("playing");
     hud(); requestAnimationFrame(loop);
@@ -160,7 +177,7 @@
   }
 
   function beginGame(via, extra) {
-    st.level = 1; st.score = 0; st.lives = C.LIVES; st.hintsUsed = 0; st.startedAt = Date.now();
+    st.level = 1; st.score = 0; st.lives = C.LIVES; st.hintsUsed = 0; st.startedAt = Date.now(); st.bestStreak = 0; setCombo(0);
     clearItems(); ["start", "over", "paused", "levelUp", "waking"].forEach(function (id) { show(id, false); });
     track("game_started", Object.assign({ via: via || "quick_play", start_method: via || "quick_play", mode: st.mode || "classic",
                                           sound_on: st.sound, has_name: !!cleanName($("playerName").value) }, extra || {}));
@@ -171,10 +188,16 @@
 
   function endGame(reason) {
     st.running = false; clearItems(); endLevelTrace(reason === "completed" ? "completed" : "lost");
-    if (st.score > best) { best = st.score; localStorage.setItem("best", best); $("bestScore").textContent = best; }
+    var prevBest = best, newBest = st.score > prevBest && st.score > 0;
+    if (st.score > best) { best = st.score; try { localStorage.setItem("best", best); } catch (e) {} $("bestScore").textContent = best; }
+    setCombo(0);
+    var nb = $("newBest");
+    if (nb) { nb.hidden = false; nb.classList.toggle("is-new", newBest);
+              nb.textContent = newBest ? t("newBest") : fill("yourBest", { n: best }); nb.dataset.best = best; nb.dataset.isNew = newBest ? "1" : ""; }
+    if (newBest) { track("new_personal_best", { score: st.score, previous_best: prevBest }); cl("event", "new_personal_best"); buzz([20, 40, 20, 40, 60]); }
     track("game_over", { reason: reason, score: st.score, level_reached: st.level,
                          levels_completed: reason === "completed" ? C.LEVELS : st.level - 1,
-                         duration_s: Math.round((Date.now() - st.startedAt) / 1000), hints_used: st.hintsUsed });
+                         duration_s: Math.round((Date.now() - st.startedAt) / 1000), hints_used: st.hintsUsed, best_streak: st.bestStreak || 0 });
     $("overTitle").textContent = t(reason === "completed" ? "youWon" : "gameOver");
     $("overReason").textContent = reason === "completed" ? "" : t("outOfLives");
     $("finalScore").textContent = st.score;
@@ -288,6 +311,7 @@
   $("btnSound").onclick = function () {
     st.sound = !st.sound; $("btnSound").setAttribute("data-i18n", st.sound ? "soundOn" : "soundOff");
     $("btnSound").textContent = t(st.sound ? "soundOn" : "soundOff"); beep(440);
+    try { localStorage.setItem("sound", st.sound ? "on" : "off"); } catch (e) {}
     track("sound_toggled", { state: st.sound ? "on" : "off", sound_on: st.sound, level: st.level, in_game: st.running });
   };
   $("btnShare").onclick = function () {

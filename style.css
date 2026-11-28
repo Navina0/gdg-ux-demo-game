@@ -65,3 +65,15 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .bait-credit{pointer-events:auto;opacity:.75;padding:3px 8px;border:1px solid #0003;border-radius:999px;background:#ffffff80;font-weight:700}
 body[data-screen="playing"] .bait-credit{pointer-events:none}
 .bonus{touch-action:manipulation}
+
+/* v2 (Nov 2026): lang button can't be hit mid-game, combo streak, personal best, smoother touch */
+body[data-screen="playing"] #btnLang,body[data-screen="level_up"] #btnLang{visibility:hidden;pointer-events:none}
+#field{touch-action:none;contain:layout paint}
+.combo{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3;pointer-events:none;font-weight:900;font-size:22px;color:#fff;
+  background:rgba(255,87,34,.85);padding:2px 14px;border-radius:999px;box-shadow:0 2px 10px #0005;opacity:0;transition:opacity .2s}
+.combo.show{opacity:1}
+.combo.bump{animation:comboBump .25s ease-out}
+@keyframes comboBump{0%{transform:translateX(-50%) scale(1.4)}100%{transform:translateX(-50%) scale(1)}}
+.new-best{margin:6px 0;font-weight:800;color:#33691e;font-size:14px}
+.new-best.is-new{background:#fff3c4;border:2px solid #f4b400;border-radius:12px;padding:8px 10px;color:#8d6e00;font-size:16px;animation:comboBump .5s ease-out}
+.new-best[hidden]{display:none}

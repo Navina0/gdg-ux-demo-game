@@ -13,6 +13,7 @@ window.I18N = {
     hintText: "Hint: glowing mangoes are worth 3 points — chase those first!",
     shareText: "I scored {n} in Mango Catch! Can you beat me?", copied: "Score copied — paste it anywhere!",
     langChanged: "Language: English",
+    comboMsg: "🔥 {n} in a row!", newBest: "🎉 New personal best!", yourBest: "Your best: {n}",
     lbLink: "🏆 Leaderboard", saving: "Saving your score…", saved: "Score saved! You are #{n} on the leaderboard.",
     saveFailed: "Couldn't save your score ({e}).",
     notVerified: "This run couldn't be verified by the server, so it can't go on the leaderboard. Play again!",
@@ -77,7 +78,8 @@ window.I18N = {
     quickPlay: "▶ விரைவு ஆட்டம்", chooseMode: "முறையைத் தேர்ந்தெடு / குறியீட்டை உள்ளிடு", modeClassic: "🥭 கிளாசிக்", modeNight: "🌙 இரவுத் தோற்றம்",
     roomCode: "அறைக் குறியீடு (விருப்பம்)", startMode: "ஆட்டத்தைத் தொடங்கு", dailyBonus: "🎁 தினசரி போனஸ்",
     bonusGranted: "✨ போனஸ் கிடைத்தது: உங்கள் பெயருக்கு அருகில் ஒரு மின்னல்! (மதிப்பெண் மாறாது)", bonusAlready: "இன்றைய போனஸ் ஏற்கனவே உங்களுடையது ✨",
-    lbLinkQuiet: "முன்னிலைப் பட்டியல்"
+    lbLinkQuiet: "முன்னிலைப் பட்டியல்",
+    comboMsg: "🔥 தொடர்ந்து {n}!", newBest: "🎉 புதிய தனிப்பட்ட சாதனை!", yourBest: "உங்கள் சிறந்த மதிப்பெண்: {n}"
   }
 };
 window.t = function (key, vars) {
