@@ -1,0 +1,57 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b3d1b;background:linear-gradient(#7ec8e3,#c8f0a0 70%,#5aa83a) fixed}
+#app{max-width:760px;margin:0 auto;padding:10px 12px 18px}
+.top{text-align:center;margin-bottom:8px}
+h1{margin:6px 0 0;font-size:26px}
+.sub{margin:2px 0 0;font-size:14px;color:#345}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);margin-bottom:10px}
+.consent-line{font-size:17px;font-weight:700;line-height:1.35;margin:0 0 8px}
+.consent-small{font-size:13px;color:#456;margin:0 0 10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1 1 150px}
+button{font-family:inherit;cursor:pointer}
+.primary,.secondary{border:0;border-radius:14px;padding:15px 12px;font-size:17px;font-weight:800;touch-action:manipulation}
+.primary{background:#ff9800;color:#fff}.secondary{background:#e8f5e9;color:#1b5e20}
+.primary:disabled,.secondary:disabled{opacity:.55}
+.msg{min-height:1.2em;margin:10px 0 0;font-size:14px;color:#c62828}
+.msg.ok{color:#1b5e20}
+.hud{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:2px 0 6px}
+.phase{font-weight:800;font-size:15px;background:#fff;border-radius:999px;padding:4px 12px}
+.timer{font-weight:800;font-size:18px;background:#fff;border-radius:999px;padding:2px 12px;min-width:56px;text-align:center}
+.mini{border:0;border-radius:999px;background:#fff;padding:7px 14px;font-weight:800;color:#c62828}
+.stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#fff8e7;box-shadow:0 8px 28px rgba(0,0,0,.25);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stage.blurred img{filter:blur(16px) saturate(.8)}
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage.blurred .layer#reveal{display:block}
+.stage:not(.blurred) .layer#reveal{display:none}
+.side-label{position:absolute;bottom:6px;font-size:12px;font-weight:800;background:#fffc;border-radius:999px;padding:2px 9px;pointer-events:none}
+.side-label.l{left:8px}.side-label.r{right:8px}
+.stage::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed rgba(0,0,0,.2);pointer-events:none}
+.blur-hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000b;color:#fff;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.meter{background:#fff;border-radius:14px;padding:10px 12px;margin-top:10px}
+.row{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:8px;margin:4px 0;font-size:14px;font-weight:700}
+.row b{text-align:right}
+.bar{height:14px;border-radius:999px;background:#e9efe9;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#1e88e5;transition:width .2s}
+.bar i.g{background:#e91e63}
+.small{font-size:12px;color:#567;margin:6px 0 0}
+.dotopt[hidden],.mini[hidden]{display:none}
+.dotopt{display:block;margin-top:8px;font-size:13px;font-weight:700}
+.credit{font-size:11px;color:#234;opacity:.75;text-align:center;margin:10px 4px 0}
+.credit a{color:#1b3d1b}
+#result p{font-size:16px;line-height:1.45;margin:6px 0 12px}
+/* calibration overlay (full viewport, above everything) */
+.calib{position:fixed;inset:0;z-index:50;background:rgba(15,40,20,.92);color:#fff;touch-action:manipulation}
+.calib[hidden]{display:none}
+.calib-text{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px;max-width:70%;pointer-events:none}
+.cdot{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:3px solid #fff;background:rgba(255,193,7,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;padding:0;touch-action:manipulation}
+.cdot::after{content:"";width:14px;height:14px;border-radius:50%;background:#ffc107}
+.cdot.done{border-color:#66bb6a;background:#2e7d32}
+.cdot.done::after{background:#fff}
+/* hide WebGazer's own camera preview, face overlay, feedback box (video must keep running, so no display:none) */
+#webgazerVideoContainer,#webgazerVideoFeed,#webgazerVideoCanvas,#webgazerFaceOverlay,#webgazerFaceFeedbackBox{position:fixed!important;left:-9999px!important;top:0!important;width:4px!important;height:4px!important;opacity:0!important;pointer-events:none!important}
+#webgazerGazeDot{z-index:40!important}
+body:not([data-phase="session"]) #webgazerGazeDot{display:none!important}
+body[data-phase="session"]:not([data-dot="1"]) #webgazerGazeDot{opacity:0!important}
+@media (min-width:700px){.stage{aspect-ratio:16/10}h1{font-size:32px}}

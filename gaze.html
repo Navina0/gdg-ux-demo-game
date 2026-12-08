@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ta-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>Kannu Paarvai · Attention demo · Mango Catch</title>
+<link rel="stylesheet" href="gaze-page.css?v=20261208a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the game; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body data-phase="consent">
+<main id="app">
+  <header class="top">
+    <h1>👀 Kannu Paarvai</h1>
+    <p class="sub">Yaara paakuringa? Paiyana illa ponna?</p>
+  </header>
+
+  <!-- 1. consent -->
+  <section id="consent" class="card">
+    <p class="consent-line" id="consentLine">Camera unga kannu screen la enga paakudhu nu mattum track pannum. Video edhuvum store aagaadhu, anuppavum maattom.</p>
+    <p class="consent-small">Gaze x/y points mattum (video illa) analytics ku pogum. Camera illaama tap mode la um vilayaadalaam.</p>
+    <div class="btns">
+      <button id="btnEnable" class="primary" type="button">📷 Enable camera</button>
+      <button id="btnTap" class="secondary" type="button">👆 Use tap mode</button>
+    </div>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 2./3. stage: image + blur/reveal + heatmap -->
+  <section id="stageWrap" hidden>
+    <div class="hud">
+      <span id="phaseText" class="phase"></span>
+      <span id="timer" class="timer">--</span>
+      <button id="btnStop" class="mini" type="button">⏹ Stop</button>
+    </div>
+    <div id="stage" class="stage" aria-label="Boy on the left, girl on the right">
+      <img id="pic" src="gaze-boy-girl.jpg" alt="Cartoon boy on the left and cartoon girl on the right" draggable="false">
+      <canvas id="reveal" class="layer"></canvas>
+      <canvas id="heat" class="layer"></canvas>
+      <div class="side-label l">👦 Paiyan</div>
+      <div class="side-label r">👧 Ponnu</div>
+      <div id="blurHint" class="blur-hint" hidden>Tap panni paarunga 👆</div>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="row"><span>👦 Paiyan</span><div class="bar"><i id="barBoy"></i></div><b id="pctBoy">0%</b></div>
+      <div class="row"><span>👧 Ponnu</span><div class="bar"><i id="barGirl" class="g"></i></div><b id="pctGirl">0%</b></div>
+      <p class="small"><span id="srcText">source: -</span> · <span id="nText">0 points</span> · <span id="offText">veliya 0%</span></p>
+    </div>
+    <label class="dotopt" id="dotOpt" hidden><input type="checkbox" id="chkDot"> Gaze dot kaattu (demo mattum)</label>
+  </section>
+
+  <!-- 4. result -->
+  <section id="result" class="card" hidden>
+    <h2>Mudivu 🎯</h2>
+    <p id="resultText"></p>
+    <div class="btns">
+      <button id="btnAgain" class="primary" type="button">🔁 Marupadi</button>
+    </div>
+  </section>
+
+  <p class="credit">Picture: AI-generated cartoon illustration made for this demo (no real people, no third-party licence). Eye tracking: <a href="https://webgazer.cs.brown.edu/" target="_blank" rel="noopener">WebGazer.js</a> (GPL-3.0), loaded from jsDelivr only after you tap Enable camera. <a href="./">← Mango Catch</a></p>
+</main>
+
+<!-- 9-dot calibration overlay -->
+<div id="calib" class="calib" hidden>
+  <p class="calib-text"><b id="calibText">9 dots ah ovvonnum 3 thadava tap pannunga</b><br><span id="calibSub">Dot ah paathukittey tap pannunga · 0/27</span></p>
+</div>
+
+<script src="config.js?v=20261208a"></script>
+<script src="analytics.js?v=20261208a"></script>
+<script src="gaze-page.js?v=20261208a"></script>
+</body>
+</html>
