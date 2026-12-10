@@ -2,7 +2,7 @@
  *   Layout A: 2 squares stacked (left) + 1 tall rectangle with a mini game (right)
  *   Layout B: 2 squares side by side (top row) + 1 wide rectangle with the mini game (next row)
  * Each viewer sees both layouts (random order, ~20 s each), answers YES/NO questions by nod / shake / tap,
- * and gets an A-vs-B comparison. Attention = WebGazer gaze (opt-in, 9-dot calibration) or taps (fallback).
+ * and gets an A-vs-B comparison. Attention = WebGazer gaze (opt-in, quick 5-dot calibration or skip) or taps (fallback).
  * Only tile-relative x/y (0-100) points and counts go to GA4 via the unchanged track() wrapper. No video, no names. */
 (function () {
   "use strict";
@@ -12,7 +12,7 @@
   var TEST = /[?&]test=1\b/.test(location.search);
   function qnum(name, def) { if (!TEST) return def; var m = location.search.match(new RegExp("[?&]" + name + "=(\\d+)")); return m ? +m[1] : def; }
   var LAYOUT_S = qnum("layout_s", 20), Q_S = qnum("q_s", 12);       // test-only overrides
-  var SAMPLE_MS = 125, BATCH_N = 25, TAPS_PER_DOT = 3, DOTS = 9, NO_FACE_MS = 9000;
+  var SAMPLE_MS = 125, BATCH_N = 25, DOTS = 5, NO_FACE_MS = 9000;
   var TILES = ["game", "s1", "s2"], TCOL = { game: "0,191,165", s1: "255,64,129", s2: "124,77,255" };
   var QUESTIONS = [
     { id: "notice_ad", en: "Did you notice the ad?", ta: "Ad ah paathingala?" },
@@ -205,7 +205,7 @@
     S = { mode: mode, order: order, idx: -1, cur: null, done: [], answers: {}, tracking: false, lastSample: 0, timer: null, noFace: null, q: null, phase: "layout", calTaps: 0, calSec: 0, t0: Date.now() };
     phase("play"); $("consent").hidden = true; $("result").hidden = true; $("calib").hidden = true; $("play").hidden = false;
     document.body.classList.toggle("tapmode", mode === "tap"); document.body.classList.toggle("camon", mode === "gaze" && cameraOn);
-    gReset(); sizeHeat();
+    gReset(); sizeHeat(); learnNote(mode === "gaze");
     ev("feed_session_start", { source: mode === "gaze" ? "gaze" : "tap", order: order.join(""), layout_s: LAYOUT_S, vw: Math.round(innerWidth / 10) * 10, vh: Math.round(innerHeight / 10) * 10 });
     nextStep();
   }
@@ -310,31 +310,39 @@
     $("result").hidden = false; $("play").hidden = true; document.body.classList.remove("camon");
   }
 
-  // ================= 9-dot calibration (same approach as gaze.html) =================
+  // ================= quick calibration: 5 dots (4 corners + centre), 1 tap each; Skip = start now, keep learning from taps =================
+  var CAL_POS = [[14, 15], [86, 15], [14, 85], [86, 85], [50, 50]];
+  function wgDataLen() { try { var d = webgazer.getRegression()[0].getData(); var c = d && d.screenXClicksArray, m = d && d.screenXTrailArray; return (c ? c.length : 0) + (m ? m.length : 0); } catch (e) { return -1; } }
+  function learnNote(on) {
+    var n = $("learnNote");
+    if (!n) { n = document.createElement("p"); n.id = "learnNote"; n.className = "learn-note"; var m = document.querySelector("#play .meter"); m.insertBefore(n, m.firstChild); }
+    n.textContent = "💡 Game-la tap panna panna accuracy improve aagum"; n.hidden = !on;
+  }
   function calibrate() {
     var box = $("calib"); box.hidden = false; phase("calibrating"); $("consent").hidden = true;
     Array.prototype.slice.call(box.querySelectorAll(".cdot,.cskip")).forEach(function (n) { n.remove(); });
-    var xs = [12, 50, 88], ys = [12, 50, 88], taps = 0, t0 = Date.now(), need = DOTS * TAPS_PER_DOT;
-    var skip = document.createElement("button"); skip.type = "button"; skip.className = "mini cskip"; skip.textContent = "Skip → tap mode";
-    skip.style.cssText = "position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%)";
-    skip.onclick = function () { ev("feed_fallback", { from: "gaze", to: "tap", reason: "calibration_skipped" }); stopCamera(); box.hidden = true; startSession("tap"); }; box.appendChild(skip);
-    $("calibSub").textContent = "Dot ah paathukittey tap pannunga · 0/" + need;
-    ys.forEach(function (y) { xs.forEach(function (x) {
-      var d = document.createElement("button"); d.type = "button"; d.className = "cdot"; d.style.left = x + "%"; d.style.top = y + "%"; d.dataset.k = "0"; d.setAttribute("aria-label", "Calibration dot");
-      d.addEventListener("click", function (e) {
-        e.stopPropagation(); var k = +d.dataset.k; if (k >= TAPS_PER_DOT) return; d.dataset.k = ++k; d.style.opacity = String(0.55 + 0.15 * k); taps++;
-        try { var r = d.getBoundingClientRect(); webgazer.recordScreenPosition(r.left + r.width / 2, r.top + r.height / 2, "click"); } catch (x) {}
-        if (k >= TAPS_PER_DOT) d.classList.add("done");
-        $("calibSub").textContent = "Dot ah paathukittey tap pannunga · " + taps + "/" + need;
-        if (taps >= need) {
-          var sec = Math.round((Date.now() - t0) / 1000);
-          try { webgazer.removeMouseEventListeners(); } catch (x) {}
-          ev("feed_calibrated", { source: "gaze", taps: taps, dots: DOTS, duration_s: sec });
-          box.hidden = true; startSession("gaze"); S.calTaps = taps; S.calSec = sec;
-        }
-      });
-      box.appendChild(d);
-    }); });
+    var step = 0, taps = 0, t0 = Date.now();
+    var skip = document.createElement("button"); skip.type = "button"; skip.className = "mini cskip"; skip.textContent = "Skip ⏭";
+    skip.style.cssText = "position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top))";
+    skip.onclick = function (e) { e.stopPropagation(); finishCal("skip"); }; box.appendChild(skip);
+    var d = document.createElement("button"); d.type = "button"; d.className = "cdot quick"; d.setAttribute("aria-label", "Calibration dot"); box.appendChild(d);
+    function place() { d.style.left = CAL_POS[step][0] + "%"; d.style.top = CAL_POS[step][1] + "%"; $("calibSub").textContent = "Dot ah paathukittey tap pannunga · " + step + "/" + DOTS; }
+    function finishCal(method) {
+      var sec = Math.round((Date.now() - t0) / 10) / 100;
+      // WebGazer's click + mousemove training listeners (added by begin()) are left on, so in-game taps keep training it
+      ev("feed_calibrated", { source: "gaze", method: method, taps: taps, dots: DOTS, duration_s: sec });
+      box.hidden = true; startSession("gaze"); S.calTaps = taps; S.calSec = sec; S.calMethod = method;
+    }
+    d.addEventListener("click", function (e) {
+      e.stopPropagation(); if (step >= DOTS) return;
+      var r = d.getBoundingClientRect();
+      try { webgazer.recordScreenPosition(r.left + r.width / 2, r.top + r.height / 2, "click"); } catch (x) {}
+      step++; taps++;
+      if (step >= DOTS) { $("calibSub").textContent = "Dot ah paathukittey tap pannunga · " + DOTS + "/" + DOTS; setTimeout(function () { finishCal("quick5"); }, 250); return; }
+      d.classList.remove("pop"); void d.offsetWidth; d.classList.add("pop");
+      place();
+    });
+    place();
   }
   function enableCamera() {
     ev("feed_consent", { choice: "camera" });
@@ -388,7 +396,9 @@
       landmarks: function (P, dtMs) { var h = headFromLandmarks(P); if (!h) return null; this.headFeed(h.yaw, h.pitch, dtMs || 33); return h; },
       tileRects: function () { var o = {}; TILES.forEach(function (t) { o[t] = tileRect(t); }); return o; },
       game: function () { return { items: G.items.length, score: G.score, lives: G.lives, over: G.over, running: G.running }; },
-      streams: function () { return streams.map(function (s) { return s.getTracks().map(function (t) { return t.readyState; }); }); }
+      streams: function () { return streams.map(function (s) { return s.getTracks().map(function (t) { return t.readyState; }); }); },
+      cal: function () { return S && { method: S.calMethod, taps: S.calTaps, sec: S.calSec, cameraOn: cameraOn }; },
+      wgData: function () { return wgDataLen(); }
     };
   }
   document.addEventListener("DOMContentLoaded", init); if (document.readyState !== "loading") init();

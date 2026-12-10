@@ -9,6 +9,9 @@ BASE = f"http://localhost:{PORT}/feed.html?test=1&layout_s=60&q_s=30"
 SHOTS = "/workspace/mc-feed-shots/"
 ARGS = ["--use-fake-device-for-media-stream"]
 TRACKS = "window.__tr=[];(function(){var o=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;if(!o)return;var f=o.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=function(c){return f(c).then(function(s){s.getTracks().forEach(function(t){window.__tr.push(t)});return s})}})()"
+SPY = """window.__L={click:0,mousemove:0};(function(){var a=EventTarget.prototype.addEventListener,r=EventTarget.prototype.removeEventListener;
+EventTarget.prototype.addEventListener=function(t,f,o){if(this===document&&(t==='click'||t==='mousemove'))window.__L[t]++;return a.call(this,t,f,o)};
+EventTarget.prototype.removeEventListener=function(t,f,o){if(this===document&&(t==='click'||t==='mousemove'))window.__L[t]--;return r.call(this,t,f,o)}})()"""
 DENY = "navigator.mediaDevices.getUserMedia=function(){return Promise.reject(new DOMException('Permission denied','NotAllowedError'))}"
 fails = []
 
@@ -56,15 +59,24 @@ def run_camera(p, mobile):
     b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, permissions=["camera"]) if mobile \
         else b.new_context(viewport={"width": 1100, "height": 800}, permissions=["camera"])
-    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS)
+    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS); pg.add_init_script(SPY)
     pg.goto(BASE + "&order=AB", wait_until="load"); pg.wait_for_timeout(700)
     pg.screenshot(path=SHOTS + f"1_consent_{tag}.png")
     pg.click("#btnEnable"); pg.wait_for_selector(".cdot", timeout=60000); pg.wait_for_timeout(400)
     pg.screenshot(path=SHOTS + f"2_calibration_{tag}.png")
-    dots = pg.query_selector_all(".cdot"); check(f"[{tag}] 9 calibration dots", len(dots) == 9)
-    for d in dots:
-        for _ in range(3): d.click(); pg.wait_for_timeout(100)
+    dots = pg.query_selector_all(".cdot"); check(f"[{tag}] quick calibration: one animated dot at a time", len(dots) == 1, len(dots))
+    check(f"[{tag}] Skip button visible from the start", pg.is_visible(".cskip"), pg.text_content(".cskip"))
+    prog = []
+    for i in range(5):
+        prog.append(pg.text_content("#calibSub").split("·")[-1].strip())
+        if i == 2: pg.screenshot(path=SHOTS + f"quick_feed_calib_{tag}.png")
+        pg.click(".cdot"); pg.wait_for_timeout(450)
+    check(f"[{tag}] progress counter 0/5..4/5", prog == ["0/5", "1/5", "2/5", "3/5", "4/5"], prog)
     pg.wait_for_selector("#play:not([hidden])", timeout=10000); pg.wait_for_timeout(500)
+    c = pg.evaluate("FeedTest.cal()"); check(f"[{tag}] quick5 calibration done, ~5 s or less", c["method"] == "quick5" and c["taps"] == 5 and c["sec"] <= 6, c)
+    print(f"   quick calibration time ({tag}):", c["sec"], "s")
+    check(f"[{tag}] WebGazer click/move training listeners still on", pg.evaluate("window.__L") == {"click": 1, "mousemove": 1}, pg.evaluate("window.__L"))
+    check(f"[{tag}] learning note shown", pg.is_visible("#learnNote"), pg.text_content("#learnNote"))
     s = st(pg); check(f"[{tag}] gaze session, layout A first", s["mode"] == "gaze" and s["layout"] == "A", s["mode"])
     # --- layout A: gaze mostly on the game
     random.seed(5)
@@ -113,6 +125,7 @@ def run_camera(p, mobile):
         check(f"[{tag}] GA {need}", need in n)
     ans = [g for g in ga if g["en"] == "feed_answer"]
     check(f"[{tag}] GA feed_answer yes/nod + no/shake", {(a.get("ep.answer"), a.get("ep.method")) for a in ans} == {("yes", "nod"), ("no", "shake")}, [(a.get("ep.answer"), a.get("ep.method")) for a in ans])
+    cal = [g for g in ga if g["en"] == "feed_calibrated"]; check(f"[{tag}] GA feed_calibrated method=quick5", len(cal) == 1 and cal[0].get("ep.method") == "quick5", [(g.get("ep.method"), g.get("epn.taps")) for g in cal])
     tl = [g for g in ga if g["en"] == "feed_tile_attention"]
     check(f"[{tag}] tile events carry layout/tile/source=gaze", tl and all(g.get("ep.source") == "gaze" and g.get("ep.layout") in "AB" and g.get("ep.tile") in ("game", "s1", "s2") for g in tl), tl[0] if tl else "")
     check(f"[{tag}] GA params <=100 chars", all(len(v) <= 100 for g in ga for k, v in g.items() if k.startswith("ep.")), max([len(v) for g in ga for k, v in g.items() if k.startswith("ep.")] or [0]))
@@ -176,15 +189,34 @@ def run_hide(p):
     b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream"]); ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["camera"])
     pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS)
     pg.goto(BASE, wait_until="load"); pg.click("#btnEnable"); pg.wait_for_selector(".cdot", timeout=60000)
-    for d in pg.query_selector_all(".cdot"):
-        for _ in range(3): d.click(); pg.wait_for_timeout(60)
+    for _ in range(5): pg.click(".cdot"); pg.wait_for_timeout(200)
     pg.wait_for_selector("#play:not([hidden])"); pg.wait_for_timeout(300)
     pg.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(600)
     check("[hide] page hidden ends session + stops camera", st(pg)["phase"] == "done" and all(r == "ended" for r in pg.evaluate("window.__tr.map(function(t){return t.readyState})")), pg.evaluate("window.__tr.map(function(t){return t.readyState})"))
     b.close()
 
+def run_skip(p):
+    b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream"]); ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, permissions=["camera"])
+    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS); pg.add_init_script(SPY)
+    pg.goto(BASE + "&order=AB", wait_until="load"); pg.click("#btnEnable"); pg.wait_for_selector(".cdot", timeout=60000); pg.wait_for_timeout(300)
+    pg.screenshot(path=SHOTS + "quick_feed_skip_button_mobile.png")
+    pg.click(".cdot"); pg.wait_for_timeout(300)          # one dot, then skip
+    pg.click(".cskip"); pg.wait_for_selector("#play:not([hidden])", timeout=5000); pg.wait_for_timeout(400)
+    s = st(pg); c = pg.evaluate("FeedTest.cal()")
+    check("[skip] skip starts the GAZE session right away (camera stays on)", s["mode"] == "gaze" and c["cameraOn"] and c["method"] == "skip", (s["mode"], c))
+    check("[skip] WebGazer click/move training listeners still on", pg.evaluate("window.__L") == {"click": 1, "mousemove": 1}, pg.evaluate("window.__L"))
+    check("[skip] learning note shown", pg.is_visible("#learnNote"), pg.text_content("#learnNote"))
+    check("[skip] camera track live", pg.evaluate("window.__tr.map(function(t){return t.readyState})") == ["live"])
+    pg.screenshot(path=SHOTS + "quick_feed_after_skip_mobile.png")
+    pg.click("#btnStop"); pg.wait_for_selector("#result:not([hidden])", timeout=5000); pg.wait_for_timeout(7500)
+    cal = [g for g in ga if g["en"] == "feed_calibrated"]
+    check("[skip] GA feed_calibrated method=skip", len(cal) == 1 and cal[0].get("ep.method") == "skip", cal)
+    check("[skip] no feed_fallback to tap", not [g for g in ga if g["en"] == "feed_fallback"])
+    check("[skip] camera stopped at end", pg.evaluate("window.__tr.map(function(t){return t.readyState})") == ["ended"])
+    check("[skip] no console errors", not errs, errs[:3]); b.close()
+
 if __name__ == "__main__":
     with sync_playwright() as p:
-        run_camera(p, True); run_camera(p, False); run_denied(p); run_tap(p, "AB"); run_tap(p, "BA"); run_tap(p, "AB", mobile=False); run_hide(p)
+        run_camera(p, True); run_camera(p, False); run_denied(p); run_tap(p, "AB"); run_tap(p, "BA"); run_tap(p, "AB", mobile=False); run_hide(p); run_skip(p)
     print("\nFAILED:" if fails else "\nALL PASSED", fails if fails else "")
     sys.exit(1 if fails else 0)

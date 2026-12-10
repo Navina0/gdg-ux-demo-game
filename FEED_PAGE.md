@@ -4,7 +4,7 @@ Standalone page (new files only: `feed.html`, `feed.css`, `feed.js`, `tests/feed
 
 - **Layout A**: 2 squares stacked (left: ad + story) + 1 tall rectangle (right) with a mini mango-catch game.
 - **Layout B**: 2 squares side by side (top row) + 1 wide rectangle (next row) with the game.
-- Each viewer sees both (random order, ~20 s each, "Next" to skip). Attention = WebGazer gaze (opt-in, 9-dot calibration) or taps.
+- Each viewer sees both (random order, ~20 s each, "Next" to skip). Attention = WebGazer gaze (opt-in, quick 5-dot calibration or skip) or taps.
 - After each layout a YES/NO question: **nod = YES, shake head = NO** (camera on) or tap the buttons.
 - GA4 (same ID): `feed_consent`, `feed_calibrated`, `feed_session_start`, `feed_layout_view`, `feed_tile_attention` (layout, tile, source gaze|tap, tile-relative x/y 0-100 batches),
   `feed_answer` (question_id, answer, method nod|shake|tap), `feed_fallback`, `feed_summary`. No video, names or free text.

@@ -95,3 +95,16 @@ body:not(.camon) .gest,body:not(.camon) .ring,body:not(.camon) .ring-ico{display
 #webgazerVideoContainer,#webgazerVideoFeed,#webgazerVideoCanvas,#webgazerFaceOverlay,#webgazerFaceFeedbackBox{position:fixed!important;left:-9999px!important;top:0!important;width:4px!important;height:4px!important;opacity:0!important;pointer-events:none!important}
 #webgazerGazeDot{display:none!important}
 @media (max-height:700px){.art{font-size:48px}}
+
+/* quick 5-dot calibration: one small animated dot that hops to the next position; Skip always visible */
+.cdot.quick{width:40px;height:40px;margin:-20px 0 0 -20px;transition:left .18s ease,top .18s ease}
+.cdot.quick::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--yellow);animation:cdotPulse 1s ease-out infinite;pointer-events:none}
+.cdot.quick::after{animation:cdotBeat .7s ease-in-out infinite alternate}
+.cdot.quick.pop{animation:cdotPop .22s ease-out}
+.cskip{background:#fff;color:#111;font-size:13px;z-index:2}
+.learn-note{margin:0 0 6px;font-size:12.5px;font-weight:700;color:#333;text-align:center}
+.learn-note[hidden]{display:none}
+@keyframes cdotPulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes cdotBeat{from{transform:scale(1)}to{transform:scale(1.35)}}
+@keyframes cdotPop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cdot.quick::before,.cdot.quick::after,.cdot.quick.pop{animation:none}}

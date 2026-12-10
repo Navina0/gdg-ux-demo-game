@@ -6,6 +6,10 @@ BASE = "http://localhost:8141/gaze.html?test=1"
 SHOTS = "/workspace/mc-gaze-shots/"
 ARGS = ["--use-fake-device-for-media-stream"]
 res = {}
+QUICK = "/workspace/mc-feed-shots/"
+SPY = """window.__L={click:0,mousemove:0};(function(){var a=EventTarget.prototype.addEventListener,r=EventTarget.prototype.removeEventListener;
+EventTarget.prototype.addEventListener=function(t,f,o){if(this===document&&(t==='click'||t==='mousemove'))window.__L[t]++;return a.call(this,t,f,o)};
+EventTarget.prototype.removeEventListener=function(t,f,o){if(this===document&&(t==='click'||t==='mousemove'))window.__L[t]--;return r.call(this,t,f,o)}})()"""
 TRACKS = "window.__tr=[];(function(){var o=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;if(!o)return;var f=o.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=function(c){return f(c).then(function(s){s.getTracks().forEach(function(t){window.__tr.push(t)});return s})}})()"
 
 def hook(pg, ga, errs):
@@ -36,7 +40,7 @@ def run_camera(p, mobile):
     b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                         permissions=["camera"]) if mobile else b.new_context(viewport={"width": 1100, "height": 800}, permissions=["camera"])
-    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS)
+    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS); pg.add_init_script(SPY)
     pg.goto(BASE, wait_until="load"); pg.wait_for_timeout(800)
     pg.screenshot(path=SHOTS + ("1_consent_mobile.png" if mobile else "1_consent_desktop.png"))
     pg.click("#btnEnable")
@@ -45,12 +49,15 @@ def run_camera(p, mobile):
     # webgazer's own preview must be hidden
     hid = pg.evaluate("""()=>{var o=[];['webgazerVideoContainer','webgazerVideoFeed','webgazerFaceOverlay','webgazerFaceFeedbackBox'].forEach(function(id){var n=document.getElementById(id);if(n){var r=n.getBoundingClientRect();o.push([id,Math.round(r.left),getComputedStyle(n).opacity])}});return o}""")
     print("webgazer preview nodes (off-screen/opacity0):", hid)
-    dots = pg.query_selector_all(".cdot"); print("dots", len(dots))
-    t0 = time.time()
-    for i, d in enumerate(dots):
-        for _ in range(3):
-            d.click(); pg.wait_for_timeout(120)
+    dots = pg.query_selector_all(".cdot"); print("quick calibration: dots on screen at once =", len(dots), "| Skip visible from start:", pg.is_visible(".cskip"))
+    prog = []
+    for i in range(5):
+        prog.append(pg.text_content("#calibSub").split("·")[-1].strip())
+        if i == 2: pg.screenshot(path=QUICK + ("quick_gaze_calib_mobile.png" if mobile else "quick_gaze_calib_desktop.png"))
+        pg.click(".cdot"); pg.wait_for_timeout(450)
+    print("progress counter:", prog, "OK" if prog == ["0/5", "1/5", "2/5", "3/5", "4/5"] else "BAD")
     pg.wait_for_selector("#stageWrap:not([hidden])", timeout=10000)
+    print("calibration:", pg.evaluate("AttnTest.cal()"), "| training listeners:", pg.evaluate("window.__L"), "| learn note:", pg.is_visible("#learnNote"), pg.text_content("#learnNote"))
     pg.screenshot(path=SHOTS + ("2_session_mobile_start.png" if mobile else "2_session_desktop_start.png"))
     # simulate gaze: ~65% on the boy side, rest girl, a few off-picture; 60 points
     box = pg.eval_on_selector("#stage", "e=>{var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}")
@@ -144,8 +151,7 @@ def run_noface(p):
     ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, permissions=["camera"])
     pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS)
     pg.goto(BASE, wait_until="load"); pg.click("#btnEnable"); pg.wait_for_selector(".cdot", timeout=60000)
-    for d in pg.query_selector_all(".cdot"):
-        for _ in range(3): d.click(); pg.wait_for_timeout(60)
+    for _ in range(5): pg.click(".cdot"); pg.wait_for_timeout(200)
     pg.wait_for_function("document.body.dataset.phase==='session'", timeout=10000)
     print("session started in", pg.evaluate("AttnTest.state().mode"), "- waiting for no-face fallback (9 s)…")
     pg.wait_for_function("AttnTest.state() && AttnTest.state().mode==='tap'", timeout=30000)
@@ -153,12 +159,28 @@ def run_noface(p):
     print("GA events:", names(ga))
     b.close()
 
-which = sys.argv[1:] or ["cam_mobile", "cam_desktop", "denied", "denied_sim", "tap", "noface"]
+def run_skip(p):
+    b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream"])
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, permissions=["camera"])
+    pg = ctx.new_page(); ga = []; errs = []; hook(pg, ga, errs); pg.add_init_script(TRACKS); pg.add_init_script(SPY)
+    pg.goto(BASE, wait_until="load"); pg.click("#btnEnable"); pg.wait_for_selector(".cdot", timeout=60000); pg.wait_for_timeout(300)
+    pg.screenshot(path=QUICK + "quick_gaze_skip_button_mobile.png")
+    pg.click(".cdot"); pg.wait_for_timeout(300)
+    pg.click(".cskip"); pg.wait_for_function("document.body.dataset.phase==='session'", timeout=5000); pg.wait_for_timeout(400)
+    print("skip -> state:", pg.evaluate("AttnTest.state()"), "| cal:", pg.evaluate("AttnTest.cal()"), "| training listeners:", pg.evaluate("window.__L"),
+          "| learn note:", pg.is_visible("#learnNote"), "| camera tracks:", pg.evaluate("window.__tr.map(function(t){return t.readyState})"))
+    pg.screenshot(path=QUICK + "quick_gaze_after_skip_mobile.png")
+    pg.click("#btnStop"); pg.wait_for_timeout(7000)
+    print("GA events:", names(ga)); [print("  ", json.dumps(g)[:260]) for g in ga if g["en"] in ("attention_calibrated", "attention_fallback")]
+    print("camera tracks after stop:", pg.evaluate("window.__tr.map(function(t){return t.readyState})"))
+    print("console errors:", errs); b.close()
+
+which = sys.argv[1:] or ["cam_mobile", "cam_desktop", "skip", "denied", "denied_sim", "tap", "noface"]
 with sync_playwright() as p:
     for w in which:
         print("\n===== " + w + " =====")
         try:
             {"cam_mobile": lambda: run_camera(p, True), "cam_desktop": lambda: run_camera(p, False), "denied": lambda: run_denied(p),
-             "tap": lambda: run_tap_choice(p), "denied_sim": lambda: run_denied_sim(p), "noface": lambda: run_noface(p)}[w]()
+             "tap": lambda: run_tap_choice(p), "denied_sim": lambda: run_denied_sim(p), "noface": lambda: run_noface(p), "skip": lambda: run_skip(p)}[w]()
         except Exception as e:
             print("TEST FAILED:", type(e).__name__, str(e)[:600])
