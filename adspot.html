@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>Gem Rush · Ad placement study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="adspot.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the game; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body data-phase="consent">
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="serif">Gem Rush</span></div>
+    <div class="hud" id="hud" hidden>
+      <span class="chip" id="timeChip">60</span>
+      <span class="chip gold" id="scoreChip">0</span>
+      <span class="chip streak" id="streakChip" hidden>×1</span>
+    </div>
+  </header>
+
+  <section id="consent" class="panel">
+    <p class="kicker">60-second reflex round</p>
+    <h1 class="serif">Catch the gems.<br>Notice what appears.</h1>
+    <p class="consent-line">Camera unga kannu / thalai evvalavu left-right paakkudhu nu mattum check pannum. Video edhuvum store aagaadhu, anuppavum maattom.</p>
+    <p class="small">No calibration. Ad kaatina side, paartha time, tap region counts mattum analytics ku pogum.</p>
+    <div class="btns">
+      <button id="btnCam" class="primary" type="button">Start with camera</button>
+      <button id="btnNoCam" class="ghost" type="button">Play without camera</button>
+    </div>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="play" hidden>
+    <div class="round-bar"><i id="roundFill"></i></div>
+    <div class="board" id="board" aria-label="Game board: tap the falling gems">
+      <div class="gems" id="gems"></div>
+      <aside class="ad left" id="adL" aria-hidden="true"></aside>
+      <aside class="ad right" id="adR" aria-hidden="true"></aside>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+    <p class="foot-note" id="footNote">Tap the gems. Avoid the obsidian ones.</p>
+  </section>
+
+  <section id="result" class="panel" hidden>
+    <p class="kicker">Round complete</p>
+    <h2 class="serif" id="resultTitle">Well played</h2>
+    <div class="big-score"><span id="rScore">0</span><small>points</small></div>
+    <p class="insight" id="insight"></p>
+    <div class="stats">
+      <div><b id="rStreak">0</b><span>Best streak</span></div>
+      <div><b id="rRate">–</b><span>Ads noticed</span></div>
+      <div><b id="rGaze">–</b><span>Look L · C · R</span></div>
+      <div><b id="rTaps">0</b><span>Taps</span></div>
+    </div>
+    <div class="miniheat" id="miniHeat" aria-label="Tap heat by region"></div>
+    <p class="small" id="rMeta"></p>
+    <p class="consent-line small-line">Camera unga kannu / thalai direction ah mattum paathuchu. Video store aagala, anuppavum illa.</p>
+    <div class="btns"><button id="btnAgain" class="primary" type="button">Play again</button></div>
+  </section>
+
+  <p class="credit">Face landmarks by <a href="https://developers.google.com/mediapipe" target="_blank" rel="noopener">MediaPipe</a> (Apache-2.0), loaded from jsDelivr only after you choose the camera. <a href="adspot-live.html">Live results</a></p>
+</main>
+<video id="cam" playsinline muted autoplay style="position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0"></video>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="adspot.js?v=20261211a"></script>
+</body>
+</html>
