@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<title>Live · Nod or Shake · Layout 1 vs 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="live.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the game; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <div class="banner"><span class="dot"></span>Coimbatore exclusive <span class="sep">·</span> DevFest</div>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>Live dashboard</span></div>
+    <span class="status" id="status" data-state="loading"><i></i><span id="statusText">Connecting to Firebase…</span></span>
+  </header>
+
+  <section class="notice" id="notice" hidden>
+    <b>Waiting for Firebase rule</b>
+    <p id="noticeText">Firestore rules allow only the <code>scores</code> collection. The <code>obs_presence</code> and <code>obs_answers</code> collections are blocked, so live numbers can't be shown yet. See <code>OBS_FIREBASE_RULES.md</code> for the rule to add.</p>
+  </section>
+
+  <section class="grid">
+    <article class="lcard" data-l="1">
+      <header><h2>Layout 1</h2><span class="sub">YES | NO on top · cricket below</span></header>
+      <div class="nums">
+        <div><b id="a1">–</b><span>Active now</span></div>
+        <div><b id="t1">–</b><span>Total viewers</span></div>
+      </div>
+      <div class="split"><div class="bar"><i class="y" id="y1"></i><i class="n" id="n1"></i></div>
+        <div class="split-lbl"><span class="yes">YES <b id="yp1">–</b></span><span class="no">NO <b id="np1">–</b></span></div></div>
+    </article>
+    <article class="lcard" data-l="2">
+      <header><h2>Layout 2</h2><span class="sub">YES / NO stacked left · cricket right</span></header>
+      <div class="nums">
+        <div><b id="a2">–</b><span>Active now</span></div>
+        <div><b id="t2">–</b><span>Total viewers</span></div>
+      </div>
+      <div class="split"><div class="bar"><i class="y" id="y2"></i><i class="n" id="n2"></i></div>
+        <div class="split-lbl"><span class="yes">YES <b id="yp2">–</b></span><span class="no">NO <b id="np2">–</b></span></div></div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <h3>YES / NO by question</h3>
+    <table id="qtable"><thead><tr><th>Question</th><th>YES</th><th>NO</th></tr></thead><tbody><tr><td colspan="3" class="empty" id="qEmpty">No data yet</td></tr></tbody></table>
+  </section>
+
+  <p class="small" id="updated"></p>
+  <p class="credit"><a href="observability.html">← Nod or Shake</a> · <a href="feed.html">Feed Paarvai</a> · <a href="gaze.html">Kannu Paarvai</a> · <a href="mango.html">Mango Catch</a></p>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="live.js?v=20261211a"></script>
+</body>
+</html>

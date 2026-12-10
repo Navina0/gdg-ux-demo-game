@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b5e20">
+<title>Mango Catch · GDG UX Demo</title>
+<link rel="stylesheet" href="style.css?v=20261128b">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity: heat maps + session recordings (project "Mango Catch") -->
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");</script>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat"><span data-i18n="score">Score</span> <b id="score">0</b></div>
+    <div class="stat"><span data-i18n="level">Level</span> <b id="level">1</b>/<span id="levels">2</span></div>
+    <div class="stat"><span data-i18n="time">Time</span> <b id="time">30</b></div>
+    <div class="stat" id="lives">❤️❤️❤️</div>
+    <div class="stat player" id="hudName" title="Player"></div>
+  </header>
+
+  <main id="field" aria-label="game area"><div id="combo" class="combo" aria-live="polite"></div></main>
+
+  <nav id="controls">
+    <button id="btnPause" class="ctl" data-i18n="pause">Pause</button>
+    <button id="btnHint" class="ctl" data-i18n="hint">Hint</button>
+    <button id="btnSound" class="ctl" data-i18n="soundOn">Sound: On</button>
+    <button id="btnRestart" class="ctl" data-i18n="restart">Restart</button>
+  </nav>
+
+  <!-- Start screen -->
+  <section id="start" class="overlay show">
+    <div class="card">
+      <div class="big dead-bait bait-mango" data-bait="big_mango" title="Tap me">🥭</div>
+      <h1 data-i18n="title">Mango Catch</h1>
+      <p data-i18n="tagline">Tap the mangoes, avoid the chillies!</p>
+      <p class="how" data-i18n="how">Tap 🥭 = +1, glowing 🥭 = +3, 🌶️ = lose a life. 2 levels, 30 seconds each.</p>
+      <label class="name-label" for="playerName" data-i18n="yourName">Your name</label>
+      <input id="playerName" class="name-input" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="go" spellcheck="false" placeholder="Your name" data-i18n-ph="yourName" aria-describedby="nameNote">
+      <p id="nameNote" class="name-note" data-i18n="nameWarning">Your name will be shown on the public leaderboard.</p>
+      <button id="btnStart" class="primary" data-track="quick_play" data-i18n="quickPlay">▶ Quick Play</button>
+      <!-- "Two ways to do one thing" (like "Scan charger" vs "Enter charger ID"): which path do people really use? -->
+      <button id="btnChooseMode" class="linkish" data-track="choose_mode" data-i18n="chooseMode">Choose mode / Enter code</button>
+      <div id="modePanel" class="mode-panel" hidden>
+        <div class="modes" role="radiogroup">
+          <label><input type="radio" name="mode" value="classic" checked> <span data-i18n="modeClassic">🥭 Classic</span></label>
+          <label><input type="radio" name="mode" value="night"> <span data-i18n="modeNight">🌙 Night look</span></label>
+        </div>
+        <input id="roomCode" class="name-input code-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code (optional)" data-i18n-ph="roomCode">
+        <button id="btnStartMode" class="secondary" data-track="choose_mode_start" data-i18n="startMode">Start game</button>
+      </div>
+      <!-- Deliberately slow "rage-click" bait: no feedback for ~3 s -->
+      <button id="btnBonus" class="bonus" data-track="daily_bonus" data-i18n="dailyBonus">🎁 Daily bonus</button>
+      <p class="best"><span data-i18n="best">Best</span>: <b id="bestScore">0</b></p>
+      <!-- Deliberately hard to discover: tiny, low-contrast leaderboard link -->
+      <p class="hidden-feature"><a id="lnkLbStart" href="leaderboard.html?from=start" data-i18n="lbLinkQuiet">leaderboard</a></p>
+    </div>
+  </section>
+
+  <!-- Waiting for a leaderboard session (sleeping free Render server) -->
+  <section id="waking" class="overlay">
+    <div class="card"><h2 data-i18n="waking">Connecting to the leaderboard…</h2>
+      <p data-i18n="wakingNote">The free server is waking up (this can take up to a minute). The game starts as soon as it is ready.</p>
+      <button id="btnPlayNow" class="secondary" data-i18n="playNow">Play now (score saved on this device only)</button></div>
+  </section>
+
+  <!-- Level complete -->
+  <section id="levelUp" class="overlay">
+    <div class="card"><h2 data-i18n="levelComplete">Level complete!</h2><p id="levelUpText"></p></div>
+  </section>
+
+  <!-- Pause -->
+  <section id="paused" class="overlay">
+    <div class="card"><h2 data-i18n="paused">Paused</h2>
+      <button id="btnResume" class="primary" data-i18n="resume">Resume</button></div>
+  </section>
+
+  <!-- Game over -->
+  <section id="over" class="overlay">
+    <div class="card">
+      <h2 id="overTitle">Game Over</h2>
+      <p id="overReason"></p>
+      <p id="overName" class="over-name"></p>
+      <div class="big" id="finalScore">0</div>
+      <p id="newBest" class="new-best" hidden></p>
+      <p id="firstMsg" class="first-msg" data-i18n="firstFinisher" hidden>🥇 You are the first to finish all 2 levels!</p>
+      <p id="submitStatus" class="status"></p>
+      <button id="btnShare" class="primary" data-i18n="share">Share score</button>
+      <button id="btnAgain" class="secondary" data-i18n="playAgain">Play again</button>
+      <p class="small"><a id="lnkLbOver" href="leaderboard.html?from=game_over" data-i18n="viewLb">View leaderboard →</a> · <a href="dashboard.html" data-i18n="seeData">See the analytics →</a></p>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+  <div id="rules" class="rules" role="dialog" aria-labelledby="rulesTitle" hidden>
+    <button class="rules-x" aria-label="Close">✕</button>
+    <h3 id="rulesTitle" data-i18n="rulesTitle">Points</h3>
+    <ul>
+      <li data-i18n="ruleMango">🥭 Mango +1</li>
+      <li data-i18n="ruleGold">✨ Glowing mango +3</li>
+      <li data-i18n="ruleChilli">🌶️ Chilli −1 life</li>
+      <li data-i18n="ruleApple">🍎 Apple −2 points</li>
+    </ul>
+  </div>
+
+  <!-- The deliberately UNDERUSED feature: tiny, low-contrast, bottom corner -->
+  <footer id="foot">
+    <span class="credit dead-bait bait-credit" data-bait="footer_credit">GDG · Beyond the UI</span>
+    <button id="btnLang" aria-label="Change language" title="Language">EN · த</button>
+  </footer>
+</div>
+<script src="config.js?v=20261128b"></script>
+<script src="analytics.js?v=20261128b"></script>
+<script src="observability.js?v=20261128b"></script>
+<script src="i18n.js?v=20261128b"></script>
+<script src="lb.js?v=20261128b"></script>
+<script src="scores.js?v=20261128b"></script>
+<script src="game.js?v=20261128b"></script>
+</body>
+</html>

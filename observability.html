@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<title>Nod or Shake · Frontend Observability · Coimbatore exclusive · DevFest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="observability.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the game; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body data-phase="consent" data-layout="1">
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <div class="banner" id="banner"><span class="dot"></span>Coimbatore exclusive <span class="sep">·</span> DevFest</div>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>Nod or Shake</span><span class="layout-pill" id="layoutPill">Layout 1</span></div>
+    <div class="hud" id="hud" hidden>
+      <span class="chip" id="roundTimer">60</span>
+      <span class="chip score" id="scoreChip">0</span>
+      <span class="chip streak" id="streakChip" hidden>Streak 0</span>
+    </div>
+  </header>
+
+  <!-- consent -->
+  <section id="consent" class="panel">
+    <p class="kicker">Yes / No + cricket reaction · 60 s round</p>
+    <h1>Answer with your head.</h1>
+    <p class="lead"><b>Nod</b> (up &amp; down) = <span class="yes">YES</span> &nbsp;·&nbsp; <b>Shake</b> (left &amp; right) = <span class="no">NO</span></p>
+    <p class="consent-line">Camera unga thalai movement (nod / shake) ah mattum paakkum. Video edhuvum store aagaadhu, anuppavum maattom.</p>
+    <p class="small">No gaze calibration — just a 1 s head check. Layout, answer, method and reaction time mattum analytics ku pogum. Camera venam na tap pannunga.</p>
+    <div class="btns">
+      <button id="btnEnable" class="primary" type="button">Enable camera</button>
+      <button id="btnTap" class="ghost" type="button">Play with tap</button>
+    </div>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 1 s neutral head check -->
+  <section id="headcheck" class="panel" hidden>
+    <p class="kicker">Quick head check</p>
+    <h2>Look straight at the screen and hold still</h2>
+    <div class="ring-wrap big">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"></circle><circle id="ringBase" class="fg base" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"></circle></svg>
+      <span class="ring-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg></span>
+    </div>
+    <p id="baseText" class="small">Finding your face…</p>
+  </section>
+
+  <!-- game: layout 1 = YES | NO on top, cricket below; layout 2 = YES/NO stacked left, cricket right -->
+  <section id="play" hidden>
+    <div class="round-bar"><i id="roundFill"></i></div>
+    <div class="qbar" id="qbar">
+      <div class="qbar-top"><span class="tag" id="qTag">Observability</span><span class="qno" id="qNo">1</span><span class="qtimer"><i id="qFill"></i></span></div>
+      <div class="qbar-body"><p class="q" id="qText"></p><div class="qmock" id="qMock"></div></div>
+    </div>
+    <div class="board" id="board">
+      <button class="tile yn yes" id="tYes" type="button" aria-label="Yes (nod)">
+        <div class="ring-wrap"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="28"></circle><circle id="ringYes" class="fg yes" cx="32" cy="32" r="28" transform="rotate(-90 32 32)"></circle></svg><span class="yn-label">YES</span></div>
+        <small>nod ↕</small>
+      </button>
+      <button class="tile yn no" id="tNo" type="button" aria-label="No (shake head)">
+        <div class="ring-wrap"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="28"></circle><circle id="ringNo" class="fg no" cx="32" cy="32" r="28" transform="rotate(-90 32 32)"></circle></svg><span class="yn-label">NO</span></div>
+        <small>shake ↔</small>
+      </button>
+      <div class="tile cricket" id="tGame">
+        <div class="cg" id="cg">
+          <div class="cg-top"><span>Cricket reaction · IPL season vibe</span><span id="cgScore">0 runs</span></div>
+          <canvas id="cgCanvas" aria-label="Cricket reaction game: tap when the ball reaches the bat"></canvas>
+          <div class="cg-call" id="cgCall" hidden></div>
+          <div class="cg-hint" id="cgHint">Tap when the ball reaches the bat</div>
+        </div>
+      </div>
+    </div>
+    <p class="foot-note" id="footNote"></p>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="panel" hidden>
+    <p class="kicker">Round complete</p>
+    <h2 id="resultTitle">Nice run</h2>
+    <div class="big-score"><span id="rScore">0</span><small>points</small></div>
+    <div class="stats">
+      <div><b id="rStreak">0</b><span>Best streak</span></div>
+      <div><b id="rAcc">–</b><span>Accuracy</span></div>
+      <div><b id="rRt">–</b><span>Avg reaction</span></div>
+      <div><b id="rRuns">0</b><span>Cricket runs</span></div>
+    </div>
+    <ul class="answers" id="answers"></ul>
+    <p class="consent-line small-line">Camera unga thalai movement (nod / shake) ah mattum paathuchu. Video edhuvum store aagala, anuppavum illa.</p>
+    <p class="small" id="rMeta"></p>
+    <div class="btns"><button id="btnAgain" class="primary" type="button">Play again</button></div>
+  </section>
+
+  <p class="credit">Head pose from <a href="https://webgazer.cs.brown.edu/" target="_blank" rel="noopener">WebGazer.js</a> face mesh (GPL-3.0), loaded only after you enable the camera. Cricket theme only — no official league or team logos. <a href="live.html">Live dashboard</a> · <a href="mango.html">Mango Catch</a></p>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="observability-game.js?v=20261211a"></script>
+</body>
+</html>
