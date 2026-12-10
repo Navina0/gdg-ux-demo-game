@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<title>Live · Snake &amp; Ladder · Attention edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<style>
+:root{--bg:#070709;--ink:#f4efe4;--mut:#9b937f;--gold:#d8b46a;--gold2:#f3dfae;--line:rgba(216,180,106,.22);--ruby:#c4475a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 420px at 90% -5%,rgba(216,180,106,.15),transparent 62%),radial-gradient(520px 420px at 0% 100%,rgba(196,71,90,.09),transparent 60%),#070709}
+[hidden]{display:none!important}
+#app{max-width:980px;margin:0 auto;padding:14px 16px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:8px}.mark{align-self:center;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 0 14px rgba(216,180,106,.7)}
+.bt{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:22px}.ed{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.status i{width:8px;height:8px;border-radius:50%;background:#6b6455}
+.status[data-state=live] i{background:#7fd1a5;box-shadow:0 0 8px #7fd1a5}.status[data-state=blocked] i{background:var(--gold)}.status[data-state=error] i{background:var(--ruby)}
+.notice{border:1px solid rgba(216,180,106,.45);background:rgba(216,180,106,.07);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.notice b{color:var(--gold2);font-family:"Playfair Display",Georgia,serif;font-size:18px}.notice p{margin:6px 0 0;font-size:13.5px;color:#d9d2c0;line-height:1.5}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi,.card{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.kpi b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:34px;font-weight:600;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1.1}.kpi span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card.wide{grid-column:1/-1}
+.card h2{margin:0 0 3px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}.card .sub{font-size:12px;color:var(--mut);margin:0 0 12px}
+.br{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:10px;font-size:13px;color:#d9d2c0;margin:7px 0}
+.br .tr{height:11px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.br .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px;transition:width .5s}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:330px;margin:0 auto}
+.heat div{aspect-ratio:1.15;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);font-weight:600;font-size:15px;transition:background .5s}.heat small{display:block;font-size:10.5px;color:var(--mut);font-weight:500;text-align:center}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fr div{border:1px solid var(--line);border-radius:14px;padding:10px 12px}.fr b{font-size:26px;font-family:"Playfair Display",Georgia,serif;color:var(--gold2)}.fr em{font-style:normal;color:#ffb3bf}.fr span{display:block;font-size:12px;color:var(--mut)}
+.miss{margin-top:10px;font-size:14px;color:#ffb3bf}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}.foot a{color:var(--gold)}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.br{grid-template-columns:96px 1fr 42px}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="bt">Snake &amp; Ladder · Live</span><span class="ed">Attention edition</span></div>
+    <span class="status" id="status" data-state="loading"><i></i><span id="statusText">Connecting to Firebase…</span></span>
+  </header>
+  <section class="notice" id="notice" hidden>
+    <b>Waiting for Firebase rule</b>
+    <p id="noticeText">Firestore rules don't allow the <code>snake_sessions</code> collection yet, so shared live numbers can't be shown. Paste the block from <code>SNAKE_FIREBASE_RULES.md</code> into the mango-catch rules and Publish. Until then this page only shows rounds played <b>on this device</b> (below, labelled).</p>
+  </section>
+  <span class="tag" id="srcTag">Live · all players</span>
+  <section class="kpis">
+    <div class="kpi"><b id="kSessions">–</b><span>Sessions</span></div>
+    <div class="kpi"><b id="kScore">–</b><span>Avg score</span></div>
+    <div class="kpi"><b id="kCam">–</b><span>With camera</span></div>
+    <div class="kpi"><b id="kMiss">–</b><span>Side fruits missed</span></div>
+  </section>
+  <section class="grid">
+    <article class="card"><h2>Gaze by region</h2><p class="sub">Where eyes were while playing (camera sessions)</p><div id="gazeBars"></div><p class="sub" id="gazeNote" style="margin-top:8px"></p></article>
+    <article class="card"><h2>Tap heatmap · 3×3</h2><p class="sub">Share of all touches by screen region</p><div class="heat" id="heat"></div></article>
+    <article class="card wide"><h2>Side fruits · collected vs missed</h2><p class="sub">Peripheral content is missed while attention is on the main action</p>
+      <div class="fr"><div><b id="fL">–</b><span>Left · collected <em id="fLm"></em></span></div><div><b id="fR">–</b><span>Right · collected <em id="fRm"></em></span></div></div>
+      <p class="miss" id="missLine"></p></article>
+  </section>
+  <p class="foot" id="updated">–</p>
+  <p class="foot"><a href="snake.html">Play the game</a></p>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, FB_VER = "10.12.2";
+  var REG = ["top", "bottom", "left", "right", "center"], LBL = { top: "Top · eggs", bottom: "Bottom · milk", left: "Left · fruits", right: "Right · fruits", center: "Centre · snake" };
+  var GRID = []; for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) GRID.push("r" + r + "c" + c);
+  var GL = ["top-left", "top", "top-right", "left", "centre", "right", "bottom-left", "bottom", "bottom-right"];
+  function ev(n, p) { try { window.track && window.track(n, p || {}); } catch (e) {} }
+  function status(s, t) { $("status").setAttribute("data-state", s); $("statusText").textContent = t; }
+  function agg(list) {
+    var a = { n: list.length, score: 0, cam: 0, gaze: {}, gazeN: 0, taps: {}, tapsN: 0, fl: 0, fr: 0, ml: 0, mr: 0 };
+    REG.forEach(function (k) { a.gaze[k] = 0; }); GRID.forEach(function (k) { a.taps[k] = 0; });
+    list.forEach(function (s) {
+      a.score += s.score || 0; if (s.input === "camera") { a.cam++; REG.forEach(function (k) { var v = (s.gaze && s.gaze[k]) || 0; a.gaze[k] += v; a.gazeN += v; }); }
+      GRID.forEach(function (k) { var v = (s.taps_grid && s.taps_grid[k]) || 0; a.taps[k] += v; a.tapsN += v; });
+      var c = s.collected || {}, m = s.missed || {}; a.fl += c.fruit_left || 0; a.fr += c.fruit_right || 0; a.ml += m.fruit_left || 0; a.mr += m.fruit_right || 0;
+    });
+    return a;
+  }
+  function render(list, label) {
+    var a = agg(list); $("srcTag").textContent = label;
+    $("kSessions").textContent = a.n; $("kScore").textContent = a.n ? Math.round(a.score / a.n) : "–"; $("kCam").textContent = a.n ? a.cam + " / " + a.n : "–";
+    var tot = a.fl + a.fr + a.ml + a.mr; $("kMiss").textContent = tot ? Math.round(100 * (a.ml + a.mr) / tot) + "%" : "–";
+    var gb = $("gazeBars"); gb.textContent = "";
+    REG.forEach(function (k) {
+      var pc = a.gazeN ? Math.round(100 * a.gaze[k] / a.gazeN) : 0, d = document.createElement("div"); d.className = "br"; d.setAttribute("data-region", k);
+      d.innerHTML = "<span></span><div class='tr'><i></i></div><b></b>"; d.children[0].textContent = LBL[k]; d.children[1].firstChild.style.width = pc + "%"; d.children[2].textContent = a.gazeN ? pc + "%" : "–"; gb.appendChild(d);
+    });
+    $("gazeNote").textContent = a.gazeN ? a.gazeN + " gaze samples · " + a.cam + " camera session" + (a.cam === 1 ? "" : "s") : "No camera sessions yet — gaze needs a player who enabled the camera.";
+    var h = $("heat"); h.textContent = ""; var mx = Math.max.apply(null, GRID.map(function (k) { return a.taps[k]; }).concat([1]));
+    GRID.forEach(function (k, i) { var d = document.createElement("div"); d.setAttribute("data-cell", k); d.style.background = "rgba(216,180,106," + (0.05 + 0.7 * a.taps[k] / mx) + ")";
+      d.innerHTML = "<span></span><small></small>"; d.firstChild.textContent = a.tapsN ? Math.round(100 * a.taps[k] / a.tapsN) + "%" : "–"; d.lastChild.textContent = GL[i]; h.appendChild(d); });
+    $("fL").textContent = a.n ? a.fl : "–"; $("fR").textContent = a.n ? a.fr : "–"; $("fLm").textContent = a.n ? "· missed " + a.ml : ""; $("fRm").textContent = a.n ? "· missed " + a.mr : "";
+    $("missLine").textContent = tot ? "Side fruits missed: " + (a.ml + a.mr) + "/" + tot + " — users miss peripheral content when focused on the main action." : "";
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
+  }
+  var blocked = false;
+  function local() { try { return JSON.parse(localStorage.getItem("snake_local_sessions") || "[]"); } catch (e) { return []; } }
+  function showBlocked() { blocked = true; $("notice").hidden = false; status("blocked", "Waiting for Firebase rule"); render(local(), "This device only · not shared"); ev("snake_live_blocked", { reason: "firestore_rules" }); }
+  Promise.all([import("https://www.gstatic.com/firebasejs/" + FB_VER + "/firebase-app.js"), import("https://www.gstatic.com/firebasejs/" + FB_VER + "/firebase-firestore.js")]).then(function (m) {
+    var cfg = (window.GAME_CONFIG || {}).FIREBASE_CONFIG; if (!cfg) throw new Error("no firebase config");
+    var app; try { app = m[0].getApp("snake"); } catch (e) { app = m[0].initializeApp(cfg, "snake"); }
+    var fs = m[1], db = fs.getFirestore(app);
+    fs.onSnapshot(fs.query(fs.collection(db, "snake_sessions"), fs.orderBy("created_at", "desc"), fs.limit(500)), function (s) {
+      blocked = false; $("notice").hidden = true; status("live", "Live · Firebase"); render(s.docs.map(function (d) { return d.data(); }), "Live · all players");
+    }, function (e) { var c = String((e && (e.code || e.message)) || e); if (/permission/i.test(c)) showBlocked(); else { status("error", "Firebase error"); render(local(), "This device only · not shared"); } });
+  }).catch(function () { status("error", "Firebase unavailable"); render(local(), "This device only · not shared"); });
+  render([], "Connecting…");
+  ev("snake_live_view", {});
+  if (/[?&]test=1\b/.test(location.search)) window.SnakeLive = { render: render, agg: agg, blocked: function () { return blocked; }, state: function () { return $("status").getAttribute("data-state"); } };
+})();
+</script>
+</body>
+</html>

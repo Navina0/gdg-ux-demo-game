@@ -1,0 +1,60 @@
+:root{--bg:#070709;--ink:#f4efe4;--mut:#9b937f;--gold:#d8b46a;--gold2:#f3dfae;--line:rgba(216,180,106,.22);--ruby:#c4475a;--pearl:#f6f1e7;--yes:#7fd1a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(640px 420px at 85% -5%,rgba(216,180,106,.16),transparent 62%),radial-gradient(500px 420px at 0% 100%,rgba(196,71,90,.10),transparent 60%),#070709}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom))}
+.top{width:min(100vw,calc((100dvh - 64px)*0.5294));display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;min-height:48px}
+.brand{display:flex;align-items:baseline;gap:7px;white-space:nowrap;min-width:0}
+.mark{align-self:center;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 0 14px rgba(216,180,106,.7)}
+.bt{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:17px;letter-spacing:.01em}
+.ed{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.hud{display:flex;gap:6px;align-items:center}
+.chip{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.chip.score{color:var(--gold2);border-color:rgba(216,180,106,.5)}
+.chip.combo{color:#1a1409;background:linear-gradient(135deg,var(--gold2),var(--gold));border:0}
+.chip.lad{display:flex;align-items:center;gap:4px;padding:5px 9px}
+.chip.lad i{width:8px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid var(--gold);opacity:.55}
+.chip.lad i.on{background:var(--gold2);opacity:1;box-shadow:0 0 8px var(--gold)}
+.chip.lad b{margin-left:3px;color:var(--gold2)}
+.chip.low{color:#ff8d8d;border-color:rgba(255,141,141,.5)}
+.stage{position:relative;width:min(100vw,calc((100dvh - 64px)*0.5294));aspect-ratio:9/17;max-height:calc(100dvh - 64px);border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.02) inset}
+@media (max-width:520px){.stage{border-radius:0;border-left:0;border-right:0}}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.legend{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:12px;font-size:10.5px;color:var(--mut);pointer-events:none;letter-spacing:.04em}
+#cam{position:fixed;left:-9999px;top:0;width:160px;height:120px;opacity:0;pointer-events:none}
+.panel{position:absolute;inset:0;padding:22px 22px 18px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,rgba(7,7,9,.86),rgba(7,7,9,.94));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto;touch-action:pan-y}
+.kicker{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+h1{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:42px;line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--gold)}
+.lead{color:#d9d2c0;line-height:1.55;font-size:15px;margin:0 0 14px}
+.gold{color:var(--gold2)}
+.consent-line{border-left:2px solid var(--gold);padding:8px 12px;margin:2px 0 10px;background:rgba(216,180,106,.07);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.5;color:var(--gold2)}
+.small{font-size:12px;color:var(--mut);line-height:1.5;margin:0 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button,.btnlink{font:inherit;font-weight:600;font-size:14.5px;padding:13px 18px;border-radius:12px;cursor:pointer;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);text-decoration:none;text-align:center}
+button.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17110a;border:0;box-shadow:0 8px 26px rgba(216,180,106,.28)}
+button:disabled{opacity:.6}
+.btns button,.btns .btnlink{flex:1 1 140px}
+.msg{min-height:18px;font-size:12.5px;color:var(--gold2);margin:12px 0 0}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Playfair Display",Georgia,serif;font-size:110px;color:var(--gold2);text-shadow:0 0 40px rgba(216,180,106,.6);pointer-events:none}
+.end{justify-content:flex-start;padding-top:20px}
+.big{font-family:"Playfair Display",Georgia,serif;font-size:60px;margin:0;line-height:1;color:var(--gold2)}.big small{font-size:18px;color:var(--mut);font-family:Inter,sans-serif}
+.sub{font-size:13px;color:var(--mut);margin:4px 0 12px}
+.insight{border:1px solid rgba(196,71,90,.45);background:rgba(196,71,90,.09);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+.insight b{display:block;font-size:17px;color:#ffb3bf;margin-bottom:3px}.insight span{font-size:12.5px;color:#d9c9cc;line-height:1.4}
+.panel h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:8px 0 7px;font-weight:600}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:92px 1fr 40px;align-items:center;gap:8px;font-size:12px;color:#d9d2c0}
+.br .tr{height:9px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.br .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.tapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:210px}
+.tapgrid div{aspect-ratio:1.5;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:600;border:1px solid var(--line);color:#f4efe4}
+.end .small{margin:10px 0}
+.end .btns{margin-top:auto;padding-top:8px}
+@media (max-height:760px){h1{font-size:34px}.big{font-size:46px}}
+.chip{white-space:nowrap}
+body[data-phase=count] .ed,body[data-phase=play] .ed,body[data-phase=climb] .ed{display:none}
+body[data-phase=count] .bt,body[data-phase=play] .bt,body[data-phase=climb] .bt{font-size:15px}
+@media (max-width:430px){.chip{font-size:12.5px;padding:5px 8px}.hud{gap:4px}.top{padding:6px 8px}}

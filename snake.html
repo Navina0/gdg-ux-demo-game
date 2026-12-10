@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070709">
+<title>Snake &amp; Ladder · Attention edition · Frontend Observability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="snake.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the other demos; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body data-phase="consent">
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="bt">Snake &amp; Ladder</span><span class="ed">Attention edition</span></div>
+    <div class="hud" id="hud" hidden>
+      <span class="chip" id="timeChip" title="Time left">75</span>
+      <span class="chip score" id="scoreChip" title="Score">0</span>
+      <span class="chip combo" id="comboChip" hidden>×1</span>
+      <span class="chip lad" id="ladChip" title="Ladders climbed — every 3 eggs"><i></i><i></i><i></i><b id="ladN">0</b></span>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <canvas id="cv" aria-label="Snake and ladder game board"></canvas>
+    <div class="legend" id="legend" hidden><span>🥚 30 · tree</span><span>🥛 10 · bottom</span><span>🍒 15 · sides</span></div>
+
+    <section class="panel" id="consent">
+      <p class="kicker">Frontend observability · 75 s round</p>
+      <h1>Snake <em>&amp;</em> Ladder</h1>
+      <p class="lead">Eat 3 eggs <span class="gold">🥚</span> from the tree to climb a ladder. Milk below, fruits slide by on the sides. Swipe, tap or use arrow keys.</p>
+      <p class="consent-line">Camera neenga screen la endha pakkam paakureenga nu mattum check pannum, video store aagaadhu.</p>
+      <p class="small">Only coarse look-region counts (top / bottom / left / right / centre) are saved. No video, no photo, no calibration.</p>
+      <div class="btns">
+        <button id="btnCam" class="primary" type="button">Enable camera</button>
+        <button id="btnTouch" class="ghost" type="button">Play without camera</button>
+      </div>
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="count" id="count" hidden>3</div>
+
+    <section class="panel end" id="end" hidden>
+      <p class="kicker">Round complete</p>
+      <h2 class="big"><span id="eScore">0</span><small> pts</small></h2>
+      <p class="sub" id="eSub"></p>
+      <div class="insight"><b id="eMiss">Side fruits missed: –</b><span>Users miss peripheral content when focused on the main action.</span></div>
+      <h3>Where eyes went</h3>
+      <div class="bars" id="eGaze"></div>
+      <h3>Where fingers went</h3>
+      <div class="tapgrid" id="eTaps"></div>
+      <p class="small" id="eSave"></p>
+      <div class="btns">
+        <button id="btnAgain" class="primary" type="button">Play again</button>
+        <a class="ghost btnlink" href="snake-live.html">Live dashboard</a>
+      </div>
+    </section>
+  </section>
+  <video id="cam" playsinline muted aria-hidden="true"></video>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="snake.js?v=20261211a"></script>
+</body>
+</html>
