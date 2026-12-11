@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<title>Mango Catch · Effects Play · Frontend Observability · DevFest Coimbatore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="effects-play.css?v=20261212a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the other demos; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="liquid" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence id="liqTurb" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"></feTurbulence>
+    <feDisplacementMap id="liqDisp" in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+  <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence id="ripTurb" type="turbulence" baseFrequency="0.02 0.06" numOctaves="1" seed="3" result="n"></feTurbulence>
+    <feDisplacementMap id="ripDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>
+<div class="bg" aria-hidden="true"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+<div class="fxbadge" id="fxbadge" aria-hidden="true"></div>
+<main id="app">
+  <!-- HERO: particle portrait + liquid distortion -->
+  <section class="hero" id="hero">
+    <div class="blob" aria-hidden="true"></div>
+    <p class="kicker">DevFest Coimbatore · Frontend observability</p>
+    <canvas id="particles" aria-label="Mango Catch title made of particles"></canvas>
+    <h1 class="sr">Mango Catch — Effects Play</h1>
+    <p class="lead">Catch the mangoes. Then watch your own screen get <b>exploded</b>, <b>liquified</b> and <b>attention-predicted</b>.</p>
+  </section>
+
+
+  <!-- MODES -->
+  <section class="modes" id="modes" aria-label="Choose how to play">
+    <button class="mode quick tilt" id="btnQuick" type="button"><span class="shine" aria-hidden="true"></span>
+      <span class="mk">01</span><span class="mt">Quick Play</span><span class="md">Start instantly · 45 s · no name needed</span><span class="go">Play now →</span>
+    </button>
+    <div class="mode entry tilt" id="entryCard"><span class="shine" aria-hidden="true"></span>
+      <span class="mk">02</span><span class="mt">Entry Play</span><span class="md">Pick a nickname for this round · no sign-in, no personal data</span>
+      <form id="entryForm" autocomplete="off" novalidate>
+        <input id="nick" name="nick" type="text" maxlength="16" placeholder="Nickname" aria-label="Nickname" pattern="[A-Za-z0-9 _.\-]{2,16}" required>
+        <button type="submit" class="go2">Enter →</button>
+      </form>
+      <span class="err" id="nickErr" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="gamewrap" id="gamewrap">
+    <div class="gamecard" id="gameCard">
+      <div class="ghud"><span class="who" id="who">Quick Play</span><span class="chip" id="tChip">45</span><span class="chip sc" id="sChip">0</span><span class="chip cb" id="cChip" hidden>×2</span><button class="asc" id="btnAscii" type="button" aria-pressed="false">ASCII</button></div>
+      <pre class="ascii" id="ascii" aria-hidden="true" hidden></pre>
+      <canvas id="game" aria-label="Mango catch game: drag or use arrow keys to move the basket"></canvas>
+      <div class="gover" id="ready"><p class="kicker">Mango Catch</p><h2>Choose a mode above</h2><p class="small">Drag, swipe or use ← → to move the basket. Gold mango = +3 · rotten = −2.</p></div>
+      <div class="gover" id="over" hidden>
+        <p class="kicker" id="oMode">Round complete</p><h2><span id="oScore">0</span> <small>pts</small></h2>
+        <p class="small" id="oSub"></p><p class="small" id="oSave"></p>
+        <div class="obtns"><button id="btnAgain" class="primary" type="button">Play again</button><button id="btnPredictNow" class="ghost" type="button">Predict attention ↓</button></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- PARALLAX LANDSCAPE -->
+  <section class="land" id="land" aria-hidden="true">
+    <div class="ly sky"></div>
+    <div class="ly sun"></div>
+    <svg class="ly m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 140 L60 80 L110 120 L170 50 L230 110 L290 60 L350 100 L400 70 L400 200 L0 200Z" fill="#17151a"/></svg>
+    <svg class="ly m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 160 L50 120 L120 150 L190 95 L250 145 L320 105 L400 140 L400 200 L0 200Z" fill="#110f12"/><path d="M190 95 L205 108 L175 108Z" fill="rgba(243,223,174,.35)"/></svg>
+    <svg class="ly m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 175 Q80 140 150 170 T300 160 T400 170 L400 200 L0 200Z" fill="#0a090b"/></svg>
+    <p class="ly cap" data-scramble>From the mango grove to your screen</p>
+  </section>
+
+  <!-- SPIRAL 3D GALLERY -->
+  <section class="spiral" id="spiral">
+    <p class="kicker">Spiral gallery</p>
+    <h2 data-scramble>Every demo, one helix</h2>
+    <p class="small">Scroll to spin. Tap a card to open that game.</p>
+    <div class="helix-wrap"><div class="helix" id="helix">
+      <a class="hcard" href="mango.html"><b>Mango Catch</b><span>the original</span></a>
+      <a class="hcard" href="snake.html"><b>Snake &amp; Ladder</b><span>peripheral blindness</span></a>
+      <a class="hcard" href="gemmatch.html?layout=A"><b>Gem Match</b><span>ad zone A/B</span></a>
+      <a class="hcard" href="laser-eyes.html?layout=A"><b>Laser Eyes</b><span>gaze blaster</span></a>
+      <a class="hcard" href="predict.html"><b>Predicted attention</b><span>illustrative</span></a>
+      <a class="hcard" href="adspot.html"><b>Gem Rush</b><span>ad placement</span></a>
+      <a class="hcard" href="observability.html"><b>Nod or Shake</b><span>head yes / no</span></a>
+      <a class="hcard" href="feed.html"><b>Feed layouts</b><span>A vs B</span></a>
+    </div></div>
+  </section>
+
+  <!-- EXPLODED VIEW -->
+  <section class="explode" id="explode">
+    <p class="kicker">Exploded view</p>
+    <h2 data-scramble>What one game screen is made of</h2>
+    <p class="small">Scroll or tap the card — every layer you see is a layer you can observe.</p>
+    <div class="stack" id="stack" role="button" tabindex="0" aria-label="Tap to explode or reassemble the layers">
+      <div class="layer l1"><span>Background · theme</span></div>
+      <div class="layer l2"><span>Board · layout grid</span></div>
+      <div class="layer l3"><span>Sprites · mangoes &amp; basket</span><i class="m a"></i><i class="m b"></i><i class="m c"></i><i class="bk"></i></div>
+      <div class="layer l4"><span>HUD · score &amp; timer</span><em>45</em><em class="g">128</em></div>
+      <div class="layer l5"><span>Glass · analytics &amp; events</span><code>effects_catch · gaze · taps</code></div>
+    </div>
+    <button id="btnExplode" class="ghost" type="button">Explode / reassemble</button>
+  </section>
+
+  <!-- PREDICTED ATTENTION -->
+  <section class="predict" id="predict">
+    <p class="kicker">Orion-style prediction · illustrative</p>
+    <h2 data-scramble>Where would eyes land?</h2>
+    <p class="small">Snapshot the game card above and predict attention <b>from the screenshot pixels only — no camera</b>. A saliency heuristic, not real Orion output.</p>
+    <button id="btnSnap" class="primary" type="button">Snapshot + predict</button>
+    <p class="msg" id="pMsg" role="status" aria-live="polite"></p>
+    <div class="result" id="result" hidden>
+      <div class="morph" id="morph"><canvas id="mShot"></canvas><canvas id="mPred"></canvas><span class="mlabel" id="mLabel">Scroll to morph into the heatmap</span></div>
+      <div class="seg" id="seg"><button data-v="pred" class="on" type="button">Predicted</button><button data-v="shot" type="button">Screenshot</button><button data-v="both" type="button">Side-by-side</button></div>
+      <div class="views" id="views" data-v="pred">
+        <figure class="v-shot"><canvas id="cShot"></canvas><figcaption>Screenshot</figcaption></figure>
+        <figure class="v-pred"><canvas id="cPred"></canvas><figcaption>Predicted attention</figcaption></figure>
+      </div>
+      <div class="legend"><span>low</span><i></i><span>high</span></div>
+      <h3>Top 3 hotspots</h3><ol class="spots" id="spots"></ol>
+      <h3>Predicted attention share</h3><div class="bars" id="bars"></div>
+      <p class="note">Predicted from screenshot only, no camera. Compare with measured gaze in the live games: <a href="laser-eyes-live.html">Laser Eyes</a> · <a href="gemmatch-live.html">Gem Match</a> · <a href="snake-live.html">Snake</a>.</p>
+    </div>
+  </section>
+  <p class="foot" id="fxlist"></p>
+  <p class="foot">Effects inspired by motion-design demos (exploded view · liquid distortion · particle portrait). Built for DevFest Coimbatore.</p>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="effects-play.js?v=20261212a"></script>
+<script src="effects-play-fx.js?v=20261212a"></script>
+</body>
+</html>
