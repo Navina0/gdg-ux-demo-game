@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070709">
+<title>Predicted attention · Orion-style prediction · Frontend Observability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="predict.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="bt">Predicted attention</span></div>
+    <span class="tag">Orion-style prediction · illustrative</span>
+  </header>
+  <p class="lead">Pick a page, play a few seconds, then take a snapshot. We predict where eyes would land <b>from the screenshot pixels only — no camera</b>.</p>
+  <div class="picker" id="picker" role="tablist">
+    <button data-src="mango.html" class="on">Mango Catch</button>
+    <button data-src="snake.html">Snake &amp; Ladder</button>
+    <button data-src="gemmatch.html?layout=A">Gem Match</button>
+    <button data-src="laser-eyes.html?layout=A">Laser Eyes</button>
+  </div>
+  <div class="cols">
+    <section class="phone"><div class="frame"><iframe id="fr" title="Page to analyse" src="mango.html" allow="camera 'none'"></iframe></div>
+      <button id="btnSnap" class="primary" type="button">Snapshot + predict</button><p class="msg" id="msg" role="status" aria-live="polite"></p></section>
+    <section class="result" id="result" hidden>
+      <div class="seg" id="seg"><button data-v="pred" class="on">Predicted</button><button data-v="shot">Screenshot</button><button data-v="both">Side-by-side</button></div>
+      <div class="views" id="views" data-v="pred">
+        <figure class="v-shot"><canvas id="cShot"></canvas><figcaption>Screenshot</figcaption></figure>
+        <figure class="v-pred"><canvas id="cPred"></canvas><figcaption>Predicted attention</figcaption></figure>
+      </div>
+      <div class="legend"><span>low</span><i></i><span>high</span></div>
+      <h3>Top 3 hotspots</h3><ol class="spots" id="spots"></ol>
+      <h3>Predicted attention share</h3><div class="bars" id="bars"></div>
+      <p class="note">Predicted from screenshot only, no camera. <b>Compare with measured gaze: open the live game.</b></p>
+      <div class="links"><a class="ghost" href="laser-eyes-live.html">Laser Eyes live</a><a class="ghost" href="gemmatch-live.html">Gem Match live</a><a class="ghost" href="snake-live.html">Snake live</a></div>
+    </section>
+  </div>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="predict.js?v=20261211a"></script>
+</body>
+</html>
