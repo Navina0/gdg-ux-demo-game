@@ -114,6 +114,9 @@ h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold2),var(--gol
 #count{font-family:"Playfair Display",Georgia,serif;font-size:72px;color:var(--gold2);text-shadow:0 0 30px rgba(242,163,58,.6)}
 /* camera badge (inside the game, never blocks touches) */
 #gazeBox{position:absolute;left:8px;top:26px;z-index:5;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:14px;border:1px solid rgba(182,108,255,.6);background:rgba(20,10,30,.82);font-size:10.5px;color:#eadcff;pointer-events:none;max-width:calc(100% - 16px);line-height:1.25}
+#reticle{position:absolute;z-index:6;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;border:2px solid #ffd1f3;background:radial-gradient(circle,rgba(232,50,200,.55),rgba(168,85,247,.12) 70%);box-shadow:0 0 18px rgba(232,50,200,.85);transition:left .08s linear,top .08s linear;left:50%;top:50%}
+#reticle::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
+.hmst{color:var(--mut)}.hmst.ok{color:#8fe3b0}.hmst.bad{color:#ffb38a}
 #cam{width:48px;height:36px;border-radius:9px;object-fit:cover;transform:scaleX(-1);background:#000;flex:none}
 #gazeBox b{color:var(--vpink)}
 /* summary */
@@ -268,9 +271,11 @@ table.cmp td.tc b{color:#ffcf8a}
       </div>
     </div>
     <canvas id="ov" aria-hidden="true"></canvas>
+    <div id="reticle" hidden aria-hidden="true"></div>
   </section>
 
   <div class="foot">
+    <a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
     <span>Touch and gaze maps are drawn only from your real touches and real camera detections in this session. Nothing is pre-filled. Ad GIFs are demo stickers via GIPHY.</span>
   </div>
 </main>
@@ -283,6 +288,7 @@ table.cmp td.tc b{color:#ffcf8a}
     <h4>Sessions per day (last 7 days, this device)</h4>
     <div class="chart" id="spChart"></div><div class="chart lab" id="spLab"></div>
     <p class="note" id="spNote"></p>
+    <p class="note hmst" id="hmSt1"></p><a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
     <p class="note">Honest note: client-side GA4 <b>G-5H41CS4QKG</b> is write-only from static GitHub Pages. Every round start/complete streams live to GA4 Realtime as <b>mango_layout_session</b>, but reading GA4 totals back into the browser needs a backend / service-account proxy. The numbers here come only from this device's real session log.</p>
   </div>
 </div>
@@ -319,6 +325,7 @@ table.cmp td.tc b{color:#ffcf8a}
       <button class="tbtn" id="sSess">📊 Sessions</button>
     </div>
     <p class="note">Touch Map uses only real taps. Gaze Map uses only real camera detections (approximate, no calibration). With no taps or no camera, there is nothing to draw.</p>
+    <p class="note hmst" id="hmSt2"></p><a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
   </div>
 </div>
 
@@ -388,12 +395,12 @@ table.cmp td.tc b{color:#ffcf8a}
   function begin() {
     $("startCard").hidden = true; S.phase = "play"; S.t0 = performance.now(); S.next = S.t0 + 300; S.last = S.t0;
     $("btnReplay").textContent = "Replay";
-    ev("mlayout_round_start", { layout: layout, gaze: GZ.on ? 1 : 0 }); sessionLog("start");
+    ev("mlayout_round_start", { layout: layout, gaze: GZ.on ? 1 : 0 }); sessionLog("start"); hmStart();
     requestAnimationFrame(loop);
   }
   function endRound(aborted) {
     if (S.phase !== "play" && S.phase !== "count") return;
-    S.phase = aborted ? "idle" : "done";
+    S.phase = aborted ? "idle" : "done"; hmFinish(aborted);
     if (aborted) return;
     if (S.hoverZone) {} // nothing to flush; transitions are recorded live
     RESULTS[layout] = summarize(S); sessionLog("complete");
@@ -427,7 +434,7 @@ table.cmp td.tc b{color:#ffcf8a}
     var z = zoneOf(e.target); if (!z) return;
     var r = stage.getBoundingClientRect();
     S.taps.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, z: z, t: Math.round(performance.now() - S.t0), type: e.pointerType || "mouse" });
-    S.zoneTaps[z]++; addTransition(S, z, "touch"); hud();
+    S.zoneTaps[z]++; addTransition(S, z, "touch"); hud(); hmTouch(S.taps[S.taps.length - 1]);
     if (view.touch || view.trail) drawOverlay();
   }, true);
   // desktop: mouse hover dwell (>=220 ms) also counts as a pointer attention move (not as a tap)
@@ -722,11 +729,16 @@ table.cmp td.tc b{color:#ffcf8a}
     if (!L || L.length < 478) return null;
     var a = L[234], b = L[454], fw = Math.abs(b.x - a.x); if (fw < 0.02) return null;
     var top = L[10], chin = L[152], fh = Math.abs(chin.y - top.y); if (fh < 0.02) return null;
-    var yaw = (L[1].x - (a.x + b.x) / 2) / fw, pitch = (L[1].y - (top.y + chin.y) / 2) / fh;
+    var yaw = (L[1].x - (a.x + b.x) / 2) / fw;
+    // head pitch: nose tip vs forehead-chin midline AND vs the eye line. Both stay stable when eyelids droop while looking down.
+    var pitch = 0.5 * ((L[1].y - (top.y + chin.y) / 2) / fh) + 0.5 * ((L[1].y - (L[33].y + L[263].y) / 2) / fh);
     function irx(i, c1, c2) { var w = Math.abs(L[c2].x - L[c1].x); return w < 0.004 ? 0 : (L[i].x - (L[c1].x + L[c2].x) / 2) / w; }
     function iry(i, t, bt) { var hh = Math.abs(L[bt].y - L[t].y); return hh < 0.002 ? 0 : (L[i].y - (L[t].y + L[bt].y) / 2) / hh; }
+    function opn(t, bt, c1, c2) { var w = Math.abs(L[c2].x - L[c1].x); return w < 0.004 ? 0 : Math.abs(L[bt].y - L[t].y) / w; }
     var ix = (irx(468, 33, 133) + irx(473, 362, 263)) / 2, iy = (iry(468, 159, 145) + iry(473, 386, 374)) / 2;
-    return { x: -(yaw + ix), y: pitch + iy * 0.25 }; // x>0 = screen right (camera image is un-mirrored); y<0 = looking up
+    var open = (opn(159, 145, 33, 133) + opn(386, 374, 362, 263)) / 2;
+    var wi = Math.max(0, Math.min(1, (open - 0.07) / 0.14)); // drooping lids (looking down): trust the iris less, head pitch more
+    return { x: -(yaw + ix), y: pitch + 0.35 * iy * wi, open: open };
   }
   // zone containing a stage-fraction point (nearest zone if the point falls in a gap)
   function zoneAtFrac(fx, fy) {
@@ -734,61 +746,123 @@ table.cmp td.tc b{color:#ffcf8a}
     ["A", "B", "G"].forEach(function (z) { var r = (z === "G" ? $("gameWrap") : $("zone" + z)).getBoundingClientRect(), dx = Math.max(r.left - px, 0, px - r.right), dy = Math.max(r.top - py, 0, py - r.bottom), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = z; } });
     return best;
   }
-  var KX = 5, KY = 10; // stage-fractions per unit of head+iris signal, relative to the settled baseline (looking at the game)
+  // Asymmetric vertical gain: a phone's selfie lens sits ABOVE the screen, so the natural resting look (the game) is already angled down.
+  // The silent baseline is that resting look; looking UP at the ads needs a larger signal swing than looking down (eyelids compress the iris ratio).
+  var KX = 5, KYU = 8, KYD = 12, GZ_CONF = 0.35;
+  GZ.base0x = 0; GZ.base0y = 0; GZ.lastTs = 0; GZ.del = "GPU"; GZ.err = 0; GZ.noFace = 0; GZ.msg = "";
   function gazeSample(sig, t) {
     if (!GZ.ready) { if (!GZ.t0) GZ.t0 = t; GZ.buf.push(sig); camSet("wait", "Cam…", "settling, look at the game", "calibration-free");
-      if (t - GZ.t0 > 1200 && GZ.buf.length >= 6) { var xs = GZ.buf.map(function (s) { return s.x; }).sort(function (p, q) { return p - q; }), ys = GZ.buf.map(function (s) { return s.y; }).sort(function (p, q) { return p - q; });
-        GZ.bx = xs[xs.length >> 1]; GZ.by = ys[ys.length >> 1]; GZ.ready = true; GZ.last = t; camSet("on", "Gaze live", "tracking", "approximate · no calibration"); }
+      if (t - GZ.t0 > 1000 && GZ.buf.length >= 5) { var xs = GZ.buf.map(function (s) { return s.x; }).sort(function (p, q) { return p - q; }), ys = GZ.buf.map(function (s) { return s.y; }).sort(function (p, q) { return p - q; });
+        GZ.bx = GZ.base0x = xs[xs.length >> 1]; GZ.by = GZ.base0y = ys[ys.length >> 1]; GZ.ready = true; GZ.last = t; camSet("on", "Gaze live", "tracking", "approximate · no calibration"); }
       return; }
     var dt = Math.min(120, t - GZ.last); GZ.last = t;
     var s = stage.getBoundingClientRect(), g = $("gameWrap").getBoundingClientRect();
-    var gx = (g.left + g.width / 2 - s.left) / s.width, gy = (g.top + g.height / 2 - s.top) / s.height;
-    var fx = Math.min(.99, Math.max(.01, gx + (sig.x - GZ.bx) * KX)), fy = Math.min(.99, Math.max(.01, gy + (sig.y - GZ.by) * KY));
+    var gx = (g.left + g.width / 2 - s.left) / s.width, gy = Math.min(0.9, (g.top + g.height / 2 - s.top) / s.height + 0.04); // resting look = lower/centre of the game
+    var dy = sig.y - GZ.by;
+    var fx = Math.min(.99, Math.max(.01, gx + (sig.x - GZ.bx) * KX)), fy = Math.min(.97, Math.max(.03, gy + dy * (dy < 0 ? KYU : KYD)));
     GZ.sx = GZ.sx == null ? fx : GZ.sx + (fx - GZ.sx) * .4; GZ.sy = GZ.sy == null ? fy : GZ.sy + (fy - GZ.sy) * .4;
     var z = zoneAtFrac(GZ.sx, GZ.sy);
+    if (z === "G") { // silent neutral tracking: while looking at the game the baseline drifts slowly (clamped) toward the live signal
+      GZ.bx += Math.max(-0.0015, Math.min(0.0015, (sig.x - GZ.bx) * 0.01)); GZ.by += Math.max(-0.0015, Math.min(0.0015, (sig.y - GZ.by) * 0.01));
+      GZ.bx = Math.max(GZ.base0x - 0.05, Math.min(GZ.base0x + 0.05, GZ.bx)); GZ.by = Math.max(GZ.base0y - 0.04, Math.min(GZ.base0y + 0.04, GZ.by)); }
+    var rt = $("reticle"); rt.hidden = false; rt.style.left = (GZ.sx * 100) + "%"; rt.style.top = (GZ.sy * 100) + "%";
     if (z !== GZ.cand) { GZ.cand = z; GZ.candT = t; }
     if (t - GZ.candT >= 250 && GZ.zone !== z) {
       if (S.phase === "play" && GZ.zone) { var k = GZ.zone + ">" + z; S.gazeTrans[k] = (S.gazeTrans[k] || 0) + 1; if (view.trail) drawOverlay(); }
       GZ.zone = z; $("gzZone").textContent = "eyes on " + ZN[z] + " · approximate";
     }
     if (S.phase === "play") {
-      S.gazePts.push({ x: GZ.sx, y: GZ.sy, t: Math.round(performance.now() - S.t0), z: z }); S.gaze[z] += dt;
+      S.gazePts.push({ x: GZ.sx, y: GZ.sy, t: Math.round(performance.now() - S.t0), z: z }); S.gaze[z] += dt; hmGaze(GZ.sx, GZ.sy, z, t);
       if (view.gaze && (S.gazePts.length % 4 === 0)) drawOverlay();
     }
+  }
+  function camErr(msg, hard) { GZ.msg = msg; var b = $("btnCam"); b.title = msg; $("gzState").textContent = msg.length > 34 ? msg.slice(0, 34) + "…" : msg; if (hard) gazeFail(msg); }
+  function makeLM(m, fs, del) {
+    return m.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: del },
+      runningMode: "VIDEO", numFaces: 1, minFaceDetectionConfidence: GZ_CONF, minFacePresenceConfidence: GZ_CONF, minTrackingConfidence: GZ_CONF });
   }
   function startGaze() {
     if (GZ.on) return Promise.resolve(true);
     if (GZ.starting) return GZ.starting;
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { gazeFail("camera not available on this device: touch map still works"); return Promise.resolve(false); }
     camSet("wait", "Cam…", "asking for camera…", "allow the camera prompt");
-    GZ.starting = navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } }, audio: false }).then(function (st) {
-      GZ.stream = st; var v = $("cam"); v.srcObject = st; var p = v.play(); if (p && p.catch) p.catch(function () {});
-      camSet("wait", "Cam…", "loading eye model…", "first time ~2 MB");
-      return import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs").then(function (m) {
-        return m.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm").then(function (fs) {
-          return m.FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1 });
-        });
+    var mp = null, fsr = null;
+    GZ.starting = navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (st) {
+      GZ.stream = st; var v = $("cam"); v.muted = true; v.setAttribute("playsinline", ""); v.srcObject = st;
+      // keep the <video> rendered (never display:none): Android Chrome freezes frames of hidden camera videos
+      return new Promise(function (res, rej) {
+        var tries = 0, tick = function () { if (v.readyState >= 2 && v.videoWidth > 0) return res(); if (++tries > 60) return rej(new Error("video_no_frames")); setTimeout(tick, 100); };
+        var p = v.play(); if (p && p.catch) p.catch(function () {}); tick();
       });
-    }).then(function (lm) { GZ.lm = lm; GZ.on = true; GZ.ready = false; GZ.buf = []; GZ.t0 = 0; GZ.sx = GZ.sy = null; GZ.lastFace = performance.now(); camSet("wait", "Cam…", "looking for your face…", "sit as you normally play"); ev("mlayout_gaze_on", { layout: layout }); detect(); GZ.starting = null; return true; })
-      .catch(function (e) { GZ.starting = null; gazeFail(e && e.name === "NotAllowedError" ? "camera blocked: touch map still works" : "camera/model unavailable: touch map still works"); return false; });
+    }).then(function () {
+      camSet("wait", "Cam…", "loading eye model…", "first time ~2 MB");
+      return import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+    }).then(function (m) {
+      mp = m; return m.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    }).then(function (fs) {
+      fsr = fs; GZ.mp = mp; GZ.fs = fs; GZ.del = "GPU";
+      return makeLM(mp, fs, "GPU").catch(function () { GZ.del = "CPU"; return makeLM(mp, fs, "CPU"); });
+    }).then(function (lm) { GZ.lm = lm; GZ.on = true; GZ.ready = false; GZ.buf = []; GZ.t0 = 0; GZ.sx = GZ.sy = null; GZ.err = 0; GZ.noFace = 0; GZ.lastFace = performance.now(); GZ.lastTs = 0; GZ.msg = ""; $("btnCam").title = "Eye gaze camera (" + GZ.del + ")";
+      camSet("wait", "Cam…", "looking for your face…", "sit as you normally play"); ev("mlayout_gaze_on", { layout: layout, delegate: GZ.del }); detect(); GZ.starting = null; return true; })
+      .catch(function (e) { GZ.starting = null; var n = e && e.name, m = e && e.message || ""; gazeFail(n === "NotAllowedError" ? "camera blocked: touch map still works" : n === "NotFoundError" ? "no front camera found: touch map still works" : "camera/model unavailable (" + (n || m || "error").toString().slice(0, 40) + "): touch map still works"); return false; });
     return GZ.starting;
   }
   var lastVT = -1, lastDet = 0;
+  function swapToCpu(why) {
+    if (GZ.del === "CPU" || !GZ.mp || GZ.swapping) return false; GZ.swapping = true; var old = GZ.lm; GZ.lm = null;
+    makeLM(GZ.mp, GZ.fs, "CPU").then(function (lm) { GZ.lm = lm; GZ.del = "CPU"; GZ.err = 0; GZ.noFace = 0; GZ.swapping = false; $("btnCam").title = "Eye gaze camera (CPU fallback: " + why + ")"; try { old && old.close(); } catch (e) {} })
+      .catch(function (e) { GZ.swapping = false; camErr("gaze model error: " + ((e && e.message) || "cpu fallback failed"), true); });
+    return true;
+  }
   function detect() {
     if (!GZ.on) return; var v = $("cam"), now = performance.now();
-    if (v.readyState >= 2 && v.currentTime !== lastVT && now - lastDet >= 50) { lastVT = v.currentTime; lastDet = now;
-      try { var r = GZ.lm.detectForVideo(v, now), f = r && r.faceLandmarks && r.faceLandmarks[0], sg = gazeSignal(f);
-        if (sg) { GZ.lastFace = now; gazeSample(sg, now); }
-        else if (now - GZ.lastFace > 900) { GZ.cand = null; GZ.zone = null; GZ.sx = GZ.sy = null; camSet("wait", "No face", "no face detected", "no gaze recorded"); } } catch (e) {} }
+    if (GZ.lm && v.readyState >= 2 && v.videoWidth > 0 && v.currentTime !== lastVT && now - lastDet >= 45) { lastVT = v.currentTime; lastDet = now;
+      var ts = Math.max(Math.round(now), GZ.lastTs + 1); GZ.lastTs = ts;
+      try { var r = GZ.lm.detectForVideo(v, ts), f = r && r.faceLandmarks && r.faceLandmarks[0], sg = gazeSignal(f); GZ.err = 0;
+        if (sg) { GZ.lastFace = now; GZ.noFace = 0; gazeSample(sg, now); }
+        else { GZ.noFace++; if (now - GZ.lastFace > 900) { GZ.cand = null; GZ.zone = null; GZ.sx = GZ.sy = null; $("reticle").hidden = true; camSet("wait", "No face", "no face detected", "keep your face in view"); }
+          if (GZ.noFace > 90 && GZ.del === "GPU") swapToCpu("no face found on GPU"); } // GPU delegate can init fine yet never return a face on some Android builds
+      } catch (e) { GZ.err++; camErr("gaze error: " + ((e && e.message) || e), false); if (GZ.err >= 3 && !swapToCpu("runtime error")) { if (GZ.err >= 30) camErr("gaze error: " + ((e && e.message) || e), true); } } }
     requestAnimationFrame(detect);
   }
-  function stopGaze() { GZ.on = false; GZ.ready = false; if (GZ.stream) GZ.stream.getTracks().forEach(function (t) { t.stop(); }); GZ.stream = null; GZ.lm = null; GZ.zone = null; GZ.sx = GZ.sy = null; camSet("off", "Cam off"); }
-  function gazeFail(msg) { stopGaze(); camSet("err", "Cam n/a", "off", msg); setTimeout(function () { if (!GZ.on && $("btnCam").dataset.st === "err") $("gazeBox").hidden = true; }, 5000); }
+  function stopGaze() { GZ.on = false; GZ.ready = false; if (GZ.stream) GZ.stream.getTracks().forEach(function (t) { t.stop(); }); GZ.stream = null; GZ.lm = null; GZ.zone = null; GZ.sx = GZ.sy = null; $("reticle").hidden = true; camSet("off", "Cam off"); }
+  function gazeFail(msg) { stopGaze(); camSet("err", "Cam n/a", "off", msg); $("btnCam").title = msg; setTimeout(function () { if (!GZ.on && $("btnCam").dataset.st === "err") $("gazeBox").hidden = true; }, 9000); }
   $("btnCam").onclick = function () { if (GZ.on || GZ.starting || this.dataset.st === "wait") { stopGaze(); } else startGaze(); };
   $("btnStartCam").onclick = function () { startGaze().then(function () { startCountdown(); }); };
 
 
-  // ---------- Firebase Analytics (same Firebase project / GA4 stream as the other demos; NO Firestore writes here) ----------
+  // ---------- crowd heatmap sync: NEW Firestore collection "layout_heatmaps" (never "scores"), normalized coords, flat arrays, batched ----------
+  var HM = { st: "idle", mod: null, db: null, init: null, r: null, timer: 0, denied: false }, HM_CAP_T = 120, HM_CAP_G = 180, HM_G_GAP = 170;
+  var HM_TXT = { idle: "Crowd heatmap sync starts with your next round (collection layout_heatmaps).", ok: "Crowd heatmap sync: saved to Firestore layout_heatmaps \u2713", test: "Crowd heatmap sync is off in ?test=1 mode.", off: "Crowd heatmap sync unavailable (no Firebase config).",
+    denied: "Crowd heatmap sync paused: Firestore rules for layout_heatmaps are not published yet. The game is unaffected.", error: "Crowd heatmap sync could not reach Firestore (offline?). The game is unaffected." };
+  function hmUI() { var t = HM_TXT[HM.st] || ""; [].forEach.call(document.querySelectorAll(".hmst"), function (n) { n.textContent = t; n.classList.toggle("ok", HM.st === "ok"); n.classList.toggle("bad", HM.st === "denied" || HM.st === "error"); }); }
+  function r3(n) { return Math.round(n * 1000) / 1000; }
+  function hmLoad() {
+    if (HM.init) return HM.init;
+    var c = window.GAME_CONFIG && window.GAME_CONFIG.FIREBASE_WEB_CONFIG;
+    if (TEST || !c) { HM.st = TEST ? "test" : "off"; hmUI(); return (HM.init = Promise.resolve(null)); }
+    HM.init = Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"), import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")]).then(function (m) {
+      var app = m[0].getApps().filter(function (a) { return a.name === "mango-layouts-hm"; })[0] || m[0].initializeApp(c, "mango-layouts-hm");
+      HM.mod = m[1]; HM.db = m[1].getFirestore(app); return HM.db;
+    }).catch(function () { HM.st = "error"; hmUI(); return null; });
+    return HM.init;
+  }
+  function hmStart() {
+    clearInterval(HM.timer); HM.r = { layout: layout, tP: [], gP: [], tZ: { A: 0, B: 0, G: 0 }, gZ: { A: 0, B: 0, G: 0 }, lastG: -1e9, dirty: true, ref: null };
+    var R = HM.r; hmLoad().then(function (db) { if (!db || R !== HM.r) return; R.ref = HM.mod.doc(HM.mod.collection(db, "layout_heatmaps")); return hmWrite(false); });
+    HM.timer = setInterval(function () { if (HM.r && HM.r.dirty) hmWrite(false); }, 4000);
+  }
+  function hmTouch(t) { var R = HM.r; if (!R || !t) return; R.tZ[t.z]++; if (R.tP.length < HM_CAP_T * 2) R.tP.push(r3(t.x), r3(t.y)); R.dirty = true; }
+  function hmGaze(x, y, z, t) { var R = HM.r; if (!R || x == null || t - R.lastG < HM_G_GAP || R.gP.length >= HM_CAP_G * 2) return; R.lastG = t; R.gZ[z]++; R.gP.push(r3(x), r3(y)); R.dirty = true; }
+  function hmWrite(done) {
+    var R = HM.r; if (!R || !HM.db || !R.ref || HM.denied) return Promise.resolve(); R.dirty = false;
+    var data = { layout: R.layout, ts: HM.mod.serverTimestamp(), score: Math.round(S.score || 0), done: !!done, touchZones: R.tZ, gazeZones: R.gZ, touchPts: R.tP.slice(), gazePts: R.gP.slice() };
+    return HM.mod.setDoc(R.ref, data, { merge: true }).then(function () { if (!HM.denied) { HM.st = "ok"; hmUI(); } }).catch(function (e) {
+      if (e && (e.code === "permission-denied" || /permission/i.test(e.message || ""))) { HM.denied = true; HM.st = "denied"; } else HM.st = "error"; hmUI(); });
+  }
+  function hmFinish(aborted) { clearInterval(HM.timer); var R = HM.r; if (!R) return; if (aborted && !R.tP.length && !R.gP.length) { HM.r = null; return; } hmWrite(!aborted); HM.r = null; }
+
+  // ---------- Firebase Analytics (same Firebase project / GA4 stream as the other demos; Firestore heatmap writes live in the layout_heatmaps section above) ----------
   var FA = null;
   (function fbInit() {
     var c = window.GAME_CONFIG && window.GAME_CONFIG.FIREBASE_WEB_CONFIG; if (!c) return;
@@ -860,13 +934,13 @@ table.cmp td.tc b{color:#ffcf8a}
   };
 
   // ---------- boot ----------
-  window.__ML = { state: function () { return S; }, results: function () { return RESULTS; }, layout: function () { return layout; }, overlayDrawn: {}, view: view, gz: function () { return { on: GZ.on, ready: GZ.ready, status: $("btnCam").dataset.st, pts: S.gazePts.length }; },
+  window.__ML = { hm: function () { return { st: HM.st, denied: HM.denied, r: HM.r && { t: HM.r.tP.length / 2, g: HM.r.gP.length / 2, tZ: HM.r.tZ, gZ: HM.r.gZ } }; }, state: function () { return S; }, results: function () { return RESULTS; }, layout: function () { return layout; }, overlayDrawn: {}, view: view, gz: function () { return { on: GZ.on, ready: GZ.ready, status: $("btnCam").dataset.st, pts: S.gazePts.length }; },
     endNow: function () { if (S.phase === "play") { S.t0 -= DUR; } } };
   window.addEventListener("resize", function () { size(); });
   if (window.ResizeObserver) { var rot = 0; new ResizeObserver(function () { clearTimeout(rot); rot = setTimeout(size, 30); }).observe(stage); }
   window.addEventListener("orientationchange", function () { setTimeout(size, 200); });
   var q = /[?&]layout=2/.test(location.search); setLayout(q ? "l2" : "l1", true);
-  size(); zonesUI(0);
+  size(); zonesUI(0); hmUI(); setTimeout(function () { hmLoad(); }, 2500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 })();
 </script>
