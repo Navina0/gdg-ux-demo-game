@@ -7,7 +7,7 @@
 <title>Mango Catch · Effects Play · Frontend Observability · DevFest Coimbatore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="effects-play.css?v=20261212a">
+<link rel="stylesheet" href="effects-play.css?v=20261212b">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
 <!-- Microsoft Clarity (same project as the other demos; skipped on localhost so tests do not pollute it) -->
 <script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
@@ -23,6 +23,21 @@
     <feDisplacementMap id="ripDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
   </filter>
 </svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <radialGradient id="mgB" cx="-0.3" cy="-0.35" r="1.3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe27a"/><stop offset=".42" stop-color="#f6b83a"/><stop offset=".8" stop-color="#e48a1d"/><stop offset="1" stop-color="#b9560f"/></radialGradient>
+  <radialGradient id="mgR" cx="-0.52" cy="-0.28" r="0.8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ce3022" stop-opacity=".72"/><stop offset="1" stop-color="#dc5028" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mgG" cx="-0.36" cy="-0.4" r="0.36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mgS" x1="0" y1="-0.1" x2="0" y2="1" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3c1600" stop-opacity="0"/><stop offset="1" stop-color="#3c1600" stop-opacity=".5"/></linearGradient>
+  <linearGradient id="mgL" x1="0.1" y1="-1.1" x2="0.8" y2="-1.2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8cc04a"/><stop offset="1" stop-color="#2f6a22"/></linearGradient>
+  <path id="mgP" d="M0.02 -0.86 C-0.42 -1 -0.84 -0.58 -0.82 -0.02 C-0.8 0.52 -0.36 0.92 0.22 0.98 C0.52 1.02 0.78 0.98 0.93 0.84 C0.72 0.62 0.58 0.4 0.62 0.12 C0.66 -0.4 0.52 -0.8 0.02 -0.86Z"/>
+  <clipPath id="mgC"><use href="#mgP"/></clipPath>
+  <g id="mango"><g clip-path="url(#mgC)"><rect x="-2" y="-2" width="4" height="4" fill="url(#mgB)"/><rect x="-2" y="-2" width="4" height="4" fill="url(#mgR)"/><rect x="-2" y="-2" width="4" height="4" fill="url(#mgS)"/>
+    <g fill="#ffeeaa" opacity=".5"><circle cx="-.3" cy=".1" r=".02"/><circle cx=".1" cy=".3" r=".018"/><circle cx="-.5" cy=".4" r=".02"/><circle cx=".3" cy="-.3" r=".017"/><circle cx="0" cy="-.1" r=".02"/><circle cx="-.1" cy=".6" r=".02"/><circle cx=".4" cy=".6" r=".018"/><circle cx="-.6" cy="-.1" r=".016"/><circle cx=".2" cy=".8" r=".017"/><circle cx="-.2" cy="-.5" r=".018"/></g>
+    <ellipse cx="-.36" cy="-.4" rx=".2" ry=".36" transform="rotate(-31.5 -.36 -.4)" fill="url(#mgG)"/></g>
+    <use href="#mgP" fill="none" stroke="#5f2a00" stroke-opacity=".42" stroke-width=".02"/>
+    <path d="M.02 -.84 Q.03 -1 .1 -1.1" stroke="#6b4a1e" stroke-width=".07" stroke-linecap="round" fill="none"/>
+    <path d="M.09 -1.07 C.3 -1.36 .64 -1.32 .82 -1.17 C.62 -.98 .3 -.93 .09 -1.07Z" fill="url(#mgL)"/></g>
+</defs></svg>
 <div class="bg" aria-hidden="true"></div>
 <canvas id="trail" aria-hidden="true"></canvas>
 <div class="fxbadge" id="fxbadge" aria-hidden="true"></div>
@@ -40,7 +55,7 @@
   <!-- MODES -->
   <section class="modes" id="modes" aria-label="Choose how to play">
     <button class="mode quick tilt" id="btnQuick" type="button"><span class="shine" aria-hidden="true"></span>
-      <span class="mk">01</span><span class="mt">Quick Play</span><span class="md">Start instantly · 45 s · no name needed</span><span class="go">Play now →</span>
+      <span class="mk">01</span><svg class="mico q" viewBox="-0.95 -1.45 1.95 2.55" aria-hidden="true"><use href="#mango"/></svg><span class="mt">Quick Play</span><span class="md">Start instantly · 45 s · no name needed</span><span class="go">Play now →</span>
     </button>
     <div class="mode entry tilt" id="entryCard"><span class="shine" aria-hidden="true"></span>
       <span class="mk">02</span><span class="mt">Entry Play</span><span class="md">Pick a nickname for this round · no sign-in, no personal data</span>
@@ -54,16 +69,44 @@
 
   <!-- GAME -->
   <section class="gamewrap" id="gamewrap">
+    <div class="fxbar" id="fxbar" aria-label="Effects">
+      <div class="fxhead"><p class="kicker">Effects · tap one, it plays on the game below</p></div>
+      <div class="fxgrid" id="fxgrid" role="group" aria-label="Effects">
+        <button type="button" class="fxchip" data-fx="particle" aria-pressed="false"><i>1</i><b>Particles</b></button>
+        <button type="button" class="fxchip" data-fx="liquid" aria-pressed="false"><i>2</i><b>Liquid</b></button>
+        <button type="button" class="fxchip" data-fx="scramble" aria-pressed="false"><i>3</i><b>Scramble</b></button>
+        <button type="button" class="fxchip" data-fx="tilt" aria-pressed="false"><i>4</i><b>3D tilt</b></button>
+        <button type="button" class="fxchip" data-fx="trail" aria-pressed="false"><i>5</i><b>Glow trail</b></button>
+        <button type="button" class="fxchip" data-fx="ascii" aria-pressed="false"><i>6</i><b>ASCII</b></button>
+        <button type="button" class="fxchip" data-fx="mountains" aria-pressed="false"><i>7</i><b>Mountains</b></button>
+        <button type="button" class="fxchip" data-fx="spiral" aria-pressed="false"><i>8</i><b>Spiral</b></button>
+        <button type="button" class="fxchip" data-fx="explode" aria-pressed="false"><i>9</i><b>Exploded</b></button>
+        <button type="button" class="fxchip" data-fx="morph" aria-pressed="false"><i>10</i><b>Heatmap</b></button>
+        <button type="button" class="fxchip" data-fx="shake" aria-pressed="false"><i>+</i><b>Shake</b></button>
+        <button type="button" class="fxtour" id="fxTour" aria-pressed="false">▶ Play all</button>
+      </div>
+      <p class="fxnow" id="fxNow" role="status" aria-live="polite">Tap an effect — it runs on the game card right here.</p>
+    </div>
+    <div class="shakebox" id="shakeBox">
     <div class="gamecard" id="gameCard">
       <div class="ghud"><span class="who" id="who">Quick Play</span><span class="chip" id="tChip">45</span><span class="chip sc" id="sChip">0</span><span class="chip cb" id="cChip" hidden>×2</span><button class="asc" id="btnAscii" type="button" aria-pressed="false">ASCII</button></div>
       <pre class="ascii" id="ascii" aria-hidden="true" hidden></pre>
       <canvas id="game" aria-label="Mango catch game: drag or use arrow keys to move the basket"></canvas>
-      <div class="gover" id="ready"><p class="kicker">Mango Catch</p><h2>Choose a mode above</h2><p class="small">Drag, swipe or use ← → to move the basket. Gold mango = +3 · rotten = −2.</p></div>
+      <div class="gover" id="ready"><svg class="mico big" viewBox="-0.95 -1.45 1.95 2.55" aria-hidden="true"><use href="#mango"/></svg><p class="kicker">Mango Catch</p><h2>Choose a mode above</h2><p class="small">Drag, swipe or use ← → to move the basket. Gold mango = +3 · rotten = −2.</p></div>
+      <div class="fxlay" id="fxlay" aria-hidden="true">
+        <canvas id="fxPart"></canvas>
+        <div class="fxtitle" id="fxTitle"></div>
+        <div class="fxhx" id="fxHx"><div class="fxhx3d" id="fxHx3d"></div></div>
+        <div class="fxmorph" id="fxMorph"><canvas id="fxMS"></canvas><canvas id="fxMP"></canvas><span class="mlabel">Orion-style prediction · illustrative</span></div>
+        <div class="fxexp" id="fxExp"><span>Glass · analytics &amp; events</span></div>
+      </div>
+      <span class="fxglare" id="fxGlare" aria-hidden="true"></span>
       <div class="gover" id="over" hidden>
         <p class="kicker" id="oMode">Round complete</p><h2><span id="oScore">0</span> <small>pts</small></h2>
         <p class="small" id="oSub"></p><p class="small" id="oSave"></p>
         <div class="obtns"><button id="btnAgain" class="primary" type="button">Play again</button><button id="btnPredictNow" class="ghost" type="button">Predict attention ↓</button></div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -135,7 +178,8 @@
 </main>
 <script src="config.js?v=20261210a"></script>
 <script src="analytics.js?v=20261210a"></script>
-<script src="effects-play.js?v=20261212a"></script>
-<script src="effects-play-fx.js?v=20261212a"></script>
+<script src="effects-play.js?v=20261212b"></script>
+<script src="effects-play-fx.js?v=20261212b"></script>
+<script src="effects-play-stage.js?v=20261212b"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@ with sync_playwright() as p:
     # reduced motion
     c2 = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", has_touch=True, is_mobile=True); p2 = c2.new_page()
     p2.on("pageerror", lambda e: errs.append("RM:" + str(e)))
-    p2.goto(BASE + "effects-play.html?test=1"); p2.wait_for_timeout(600); f = p2.evaluate("FxStage.state()"); check("reduced motion → lite", f["rm"] and f["lite"], f)
+    p2.goto(BASE + "effects-play.html?test=1"); p2.wait_for_timeout(600); f = p2.evaluate("FxStage.state()"); check("reduced motion detected, not conflated with lite", f["rm"] and not f["lite"], f)
     p2.click("#btnQuick"); p2.wait_for_timeout(600); check("RM quick play", p2.evaluate("FxTest.state().phase") == "play")
     check("no page errors", not errs, errs[:3])
     b.close()

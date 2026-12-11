@@ -11,7 +11,7 @@ h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:30px;l
 .small{font-size:12.5px;color:var(--mut);line-height:1.5;margin:0 0 12px}.small b{color:var(--gold2)}
 .hero{position:relative;padding:22px 0 8px;text-align:center}
 .blob{position:absolute;left:50%;top:40px;width:340px;height:220px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(242,163,58,.55),rgba(216,180,106,.25) 55%,transparent);filter:url(#liquid) blur(6px);pointer-events:none;opacity:.8}
-#particles{position:relative;display:block;width:100%;height:190px;touch-action:pan-y}
+#particles{position:relative;display:block;width:100%;height:230px;touch-action:pan-y}
 .lead{position:relative;color:#d9d2c0;font-size:14.5px;line-height:1.55;margin:4px auto 16px;max-width:420px}.lead b{color:var(--gold2)}
 .modes{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
 .mode{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:22px 20px;border-radius:22px;border:1px solid rgba(216,180,106,.45);color:var(--ink);font:inherit;min-height:150px;overflow:hidden;background:linear-gradient(140deg,rgba(216,180,106,.16),rgba(255,255,255,.02) 60%)}
@@ -113,3 +113,46 @@ button:disabled{opacity:.6}
 .mlabel{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;color:var(--gold2);background:rgba(7,7,9,.7);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
 [data-scramble]{font-variant-ligatures:none}
 @media (prefers-reduced-motion:reduce){.tilt{transition:none}.land .ly{transform:none!important}}
+/* ===== v3: effects strip, stage overlays, realistic mango icons, shake ===== */
+.mico{display:inline-block;width:34px;height:44px;vertical-align:middle;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.mico.q{position:absolute;right:18px;top:16px;width:46px;height:60px}.mico.big{width:64px;height:84px;margin-bottom:6px}
+.mode{position:relative}
+.shakebox{will-change:transform;position:relative}
+.fxbar{margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(216,180,106,.10),rgba(12,12,15,.85));scroll-margin-top:8px}
+.fxhead .kicker{margin:0 0 8px}
+.fxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fxchip,.fxtour{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s,background .2s,box-shadow .2s}
+.fxchip i{font-style:normal;font-size:10px;letter-spacing:.1em;color:var(--gold)}
+.fxchip b{font-size:12px;font-weight:600;white-space:nowrap}
+.fxchip:active,.fxtour:active{transform:scale(.94)}
+.fxchip[aria-pressed=true]{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17110a;border-color:transparent;box-shadow:0 0 0 2px rgba(243,223,174,.35),0 8px 22px rgba(216,180,106,.35)}
+.fxchip[aria-pressed=true] i{color:#4a3512}
+.fxtour{background:rgba(216,180,106,.14);border-color:rgba(216,180,106,.6);color:var(--gold2);font-weight:700;font-size:13px}
+.fxtour[aria-pressed=true]{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17110a}
+.fxnow{margin:9px 2px 0;font-size:12.5px;color:var(--gold2);min-height:2.6em;line-height:1.3}
+.fxlay{position:absolute;left:0;right:0;top:45px;bottom:0;pointer-events:none;display:none;z-index:4;overflow:hidden}
+.gamecard.fxon .fxlay{display:block}
+.fxlay>*{display:none;position:absolute}
+.fxlay[data-mode=particle]{background:rgba(7,7,9,.74)}.fxlay[data-mode=particle] #fxPart{display:block;inset:0;width:100%;height:100%}
+.fxlay[data-mode=scramble] #fxTitle{display:flex}
+.fxtitle{left:0;right:0;top:14%;justify-content:center;text-align:center;font:700 clamp(26px,9vw,40px)/1.1 "Playfair Display",Georgia,serif;color:var(--gold2);text-shadow:0 0 18px rgba(216,180,106,.7),0 3px 14px #000;letter-spacing:.02em;padding:0 12px}
+.fxlay[data-mode=spiral]{background:radial-gradient(ellipse at 50% 55%,rgba(40,28,10,.7),rgba(7,7,9,.88))}
+.fxlay[data-mode=spiral] #fxHx{display:block;inset:0;perspective:900px;perspective-origin:50% 30%}
+.fxhx3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.fxhx3d a{position:absolute;width:118px;height:76px;margin:-38px 0 0 -59px;border-radius:14px;border:1px solid rgba(216,180,106,.55);background:linear-gradient(140deg,rgba(216,180,106,.28),rgba(12,12,15,.94) 66%);display:flex;flex-direction:column;justify-content:flex-end;padding:9px;color:var(--ink);text-decoration:none;backface-visibility:hidden;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.fxhx3d a b{font:600 14px "Playfair Display",Georgia,serif}.fxhx3d a span{font-size:10px;color:var(--mut)}
+.fxlay[data-mode=morph]{background:#0b0b0e}.fxlay[data-mode=morph] #fxMorph{display:block;inset:0}
+.fxmorph canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.fxmorph #fxMP{clip-path:circle(var(--r,0%) at 50% 50%)}
+.fxmorph .mlabel{bottom:12px}
+.fxglare{position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--gx,50%) var(--gy,30%),rgba(255,240,200,.28),transparent 60%);transition:opacity .2s}
+.gamecard.fx-tilt .fxglare{opacity:1}
+.gamecard.fxon #ready{opacity:0;pointer-events:none}
+.gamecard.fx-explode{overflow:visible;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1);transform:perspective(1100px) rotateX(54deg) rotateZ(-30deg) scale(.8);background:rgba(11,11,14,.55);margin:60px 0}
+.gamecard.fx-explode .ghud{transform:translateZ(110px);background:#0b0b0e;border-radius:14px;border:1px solid var(--gold);box-shadow:0 30px 30px rgba(0,0,0,.5)}
+.gamecard.fx-explode #game{transform:translateZ(40px);border:1px solid var(--gold);box-shadow:0 40px 40px rgba(0,0,0,.55);transition:transform .9s}
+.gamecard.fx-explode .fxlay{display:block;overflow:visible;transform-style:preserve-3d;top:45px;background:none}
+.gamecard.fx-explode .fxexp{display:flex;inset:0;transform:translateZ(190px);border:1px dashed var(--gold2);background:rgba(216,180,106,.10);align-items:flex-start;justify-content:center;border-radius:14px}
+.fxexp span{margin-top:8px;font-size:11px;letter-spacing:.1em;color:var(--gold2);background:rgba(7,7,9,.8);padding:3px 8px;border-radius:999px}
+.gamecard.fx-explode .gover{display:none}
+@media (prefers-reduced-motion:reduce){.gamecard.fx-explode{transition-duration:.01s}}
