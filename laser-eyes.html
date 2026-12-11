@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#070709">
+<title>Laser Eyes · Gaze Blaster · Frontend Observability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="laser-eyes.css?v=20261211a">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity (same project as the other demos; skipped on localhost so tests do not pollute it) -->
+<script>if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");}</script>
+</head>
+<body data-phase="consent" data-layout="A" data-mode="touch">
+<div class="bg" aria-hidden="true"></div>
+<main id="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="bt">Laser Eyes</span><span class="ed">Gaze Blaster</span><span class="lay" id="layPill">A</span></div>
+    <div class="hud" id="hud" hidden>
+      <span class="chip" id="timeChip">60</span>
+      <span class="chip score" id="scoreChip">0</span>
+      <span class="chip combo" id="comboChip" hidden>×2</span>
+    </div>
+  </header>
+  <section class="stage" id="stage">
+    <video id="cam" playsinline muted aria-hidden="true"></video>
+    <div class="tint" aria-hidden="true"></div>
+    <canvas id="cv" aria-label="Laser Eyes game"></canvas>
+    <div class="trig" id="trig" hidden><span id="trigText">Blink or open mouth to fire · tap works too</span></div>
+
+    <section class="panel" id="consent">
+      <p class="kicker">Frontend observability · 60 s round</p>
+      <h1>Laser <em>Eyes</em></h1>
+      <p class="lead">Your eyes are the crosshair. Look at a gold target, then <b>blink</b> or <b>open your mouth</b> to fire the lasers. Tap also fires.</p>
+      <p class="consent-line">Camera neenga screen la endha pakkam paakureenga nu mattum check pannum, video store aagaadhu.</p>
+      <p class="small">The camera picture stays on your screen only — never stored or sent. Only per-tile counts (hits, look time, first look) are saved. No calibration.</p>
+      <div class="btns">
+        <button id="btnCam" class="primary" type="button">Enable camera</button>
+        <button id="btnTouch" class="ghost" type="button">Play without camera</button>
+      </div>
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    </section>
+    <div class="count" id="count" hidden>3</div>
+
+    <section class="panel end" id="end" hidden>
+      <p class="kicker">Round complete · Layout <span id="eLay">A</span></p>
+      <h2 class="big"><span id="eScore">0</span><small> pts</small></h2>
+      <p class="sub" id="eSub"></p>
+      <div class="insight"><b id="eBlind">Blind spot: –</b><span>Content in a tile nobody looks at might as well not exist.</span></div>
+      <h3>Hits per tile</h3><div class="bars" id="eHits"></div>
+      <h3 id="eFirstH">Time to first look</h3><div class="bars" id="eFirst"></div>
+      <h3>Triggers</h3><div class="trigs" id="eTrig"></div>
+      <p class="small" id="eSave"></p>
+      <div class="btns">
+        <button id="btnAgain" class="primary" type="button">Play again</button>
+        <a class="ghost btnlink" href="laser-eyes-live.html">Live dashboard</a>
+      </div>
+    </section>
+  </section>
+</main>
+<script src="config.js?v=20261210a"></script>
+<script src="analytics.js?v=20261210a"></script>
+<script src="laser-eyes.js?v=20261211a"></script>
+</body>
+</html>

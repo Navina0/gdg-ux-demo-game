@@ -1,0 +1,53 @@
+:root{--bg:#070709;--ink:#f4efe4;--mut:#9b937f;--gold:#d8b46a;--gold2:#f3dfae;--line:rgba(216,180,106,.22);--ruby:#c4475a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(640px 420px at 85% -5%,rgba(216,180,106,.16),transparent 62%),radial-gradient(520px 420px at 0% 100%,rgba(196,71,90,.10),transparent 60%),#070709}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom))}
+.top{width:min(100vw,560px);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;min-height:48px}
+.brand{display:flex;align-items:baseline;gap:7px;white-space:nowrap;min-width:0}
+.mark{align-self:center;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0 25%,var(--gold) 45%,transparent 70%);box-shadow:0 0 16px rgba(243,223,174,.9)}
+.bt{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:17px}
+.ed{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.lay{align-self:center;font-size:10px;font-weight:700;color:#17110a;background:var(--gold);border-radius:6px;padding:2px 6px}
+body[data-phase=count] .ed,body[data-phase=play] .ed{display:none}
+.hud{display:flex;gap:5px}
+.chip{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(7,7,9,.5)}
+.chip.score{color:var(--gold2);border-color:rgba(216,180,106,.5)}
+.chip.combo{color:#17110a;background:linear-gradient(135deg,var(--gold2),var(--gold));border:0}
+.chip.low{color:#ff8d8d;border-color:rgba(255,141,141,.5)}
+.stage{position:relative;width:min(100vw,560px);flex:1 1 auto;min-height:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#09090b;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@media (max-width:600px){.stage{border-radius:0;border-left:0;border-right:0}}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .4s;pointer-events:none}
+body[data-mode=camera] #cam{opacity:.62}
+.tint{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,rgba(7,7,9,.15),rgba(7,7,9,.75)),linear-gradient(180deg,rgba(40,30,12,.25),rgba(7,7,9,.35))}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.trig{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11.5px;color:var(--gold2);background:rgba(7,7,9,.6);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap;pointer-events:none}
+.panel{position:absolute;inset:0;z-index:3;padding:22px 22px 18px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,rgba(7,7,9,.88),rgba(7,7,9,.95));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto;touch-action:pan-y}
+.kicker{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+h1{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:44px;line-height:1.05;margin:0 0 12px}h1 em{font-style:italic;color:var(--gold)}
+.lead{color:#d9d2c0;line-height:1.55;font-size:15px;margin:0 0 14px}.lead b{color:var(--gold2)}
+.consent-line{border-left:2px solid var(--gold);padding:8px 12px;margin:2px 0 10px;background:rgba(216,180,106,.07);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.5;color:var(--gold2)}
+.small{font-size:12px;color:var(--mut);line-height:1.5;margin:0 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button,.btnlink{font:inherit;font-weight:600;font-size:14.5px;padding:13px 18px;border-radius:12px;cursor:pointer;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);text-decoration:none;text-align:center}
+button.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#17110a;border:0;box-shadow:0 8px 26px rgba(216,180,106,.28)}
+button:disabled{opacity:.6}.btns button,.btns .btnlink{flex:1 1 140px}
+.msg{min-height:18px;font-size:12.5px;color:var(--gold2);margin:12px 0 0}
+.count{position:absolute;inset:0;z-index:2;display:grid;place-items:center;font-family:"Playfair Display",Georgia,serif;font-size:110px;color:var(--gold2);text-shadow:0 0 40px rgba(216,180,106,.6);pointer-events:none}
+.end{justify-content:flex-start;padding-top:18px}
+.big{font-family:"Playfair Display",Georgia,serif;font-size:54px;margin:0;line-height:1;color:var(--gold2)}.big small{font-size:18px;color:var(--mut);font-family:Inter,sans-serif}
+.sub{font-size:13px;color:var(--mut);margin:4px 0 10px}
+.insight{border:1px solid rgba(196,71,90,.45);background:rgba(196,71,90,.09);border-radius:14px;padding:10px 13px;margin-bottom:8px}
+.insight b{display:block;font-size:16px;color:#ffb3bf;margin-bottom:3px}.insight span{font-size:12.5px;color:#d9c9cc;line-height:1.4}
+.panel h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:8px 0 6px;font-weight:600}
+.bars{display:grid;gap:5px}
+.br{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:8px;font-size:12px;color:#d9d2c0}
+.br .tr{height:8px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.br .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.trigs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.trigs div{border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:center}.trigs b{display:block;font-size:20px;color:var(--gold2);font-family:"Playfair Display",Georgia,serif}.trigs span{font-size:10.5px;color:var(--mut)}
+.end .small{margin:8px 0}.end .btns{margin-top:auto;padding-top:8px}
+@media (max-width:430px){.chip{font-size:12.5px;padding:5px 8px}}
+@media (max-height:760px){h1{font-size:34px}.big{font-size:42px}}
