@@ -263,9 +263,8 @@ table.cmp td.tc b{color:#ffcf8a}
           <p>Drag or tap to move the basket. Tap the ad cards for boosts. Touch heat and eye-gaze heat are recorded separately.</p>
         </div>
         <div class="startbtns" id="startBtns">
-          <button class="tbtn primary" id="btnStart">Start round</button>
-          <button class="tbtn" id="btnStartCam">👁 Start with eye-gaze camera</button>
-          <button class="linkbtn" id="btnSess" type="button">📊 Sessions dashboard</button>
+          <button class="tbtn primary" id="btnStartCam">👁 Start with eye-gaze camera</button>
+          <button class="tbtn" id="btnStart">Start round</button>
           <small>Camera is optional. No calibration dots; nothing is uploaded; gaze points exist only if a face is really detected.</small>
         </div>
       </div>
@@ -719,7 +718,7 @@ table.cmp td.tc b{color:#ffcf8a}
   // ---------- optional eye gaze: MediaPipe FaceLandmarker, head pose + iris offset, NO calibration dots ----------
   // Real points only: a gaze point exists only when the camera is on AND a face was actually detected this frame.
   var GZ = { on: false, ready: false, buf: [], bx: 0, by: 0, t0: 0, last: 0, cand: null, candT: 0, zone: null, stream: null, lm: null, starting: null, sx: null, sy: null, lastFace: 0 };
-  var CAM_LABEL = { off: "Cam off", wait: "Cam…", on: "Cam on", err: "Cam n/a" };
+  var CAM_LABEL = { off: "Cam off", wait: "Cam…", on: "Gaze Live", err: "Cam n/a" };
   function camSet(st, label, state, zone) {
     var b = $("btnCam"); b.dataset.st = st; $("camTxt").textContent = label || CAM_LABEL[st]; b.setAttribute("aria-pressed", st === "on" || st === "wait" ? "true" : "false");
     if (state != null) $("gzState").textContent = state; if (zone != null) $("gzZone").textContent = zone;
@@ -825,7 +824,7 @@ table.cmp td.tc b{color:#ffcf8a}
       } catch (e) { GZ.err++; camErr("gaze error: " + ((e && e.message) || e), false); if (GZ.err >= 3 && !swapToCpu("runtime error")) { if (GZ.err >= 30) camErr("gaze error: " + ((e && e.message) || e), true); } } }
     requestAnimationFrame(detect);
   }
-  function stopGaze() { GZ.on = false; GZ.ready = false; if (GZ.stream) GZ.stream.getTracks().forEach(function (t) { t.stop(); }); GZ.stream = null; GZ.lm = null; GZ.zone = null; GZ.sx = GZ.sy = null; $("reticle").hidden = true; camSet("off", "Cam off"); }
+  function stopGaze() { GZ.on = false; GZ.ready = false; if (GZ.stream) GZ.stream.getTracks().forEach(function (t) { t.stop(); }); GZ.stream = null; GZ.lm = null; GZ.zone = null; GZ.sx = GZ.sy = null; $("reticle").hidden = true; camSet("off"); }
   function gazeFail(msg) { stopGaze(); camSet("err", "Cam n/a", "off", msg); $("btnCam").title = msg; setTimeout(function () { if (!GZ.on && $("btnCam").dataset.st === "err") $("gazeBox").hidden = true; }, 9000); }
   $("btnCam").onclick = function () { if (GZ.on || GZ.starting || this.dataset.st === "wait") { stopGaze(); } else startGaze(); };
   $("btnStartCam").onclick = function () { startGaze().then(function () { startCountdown(); }); };
