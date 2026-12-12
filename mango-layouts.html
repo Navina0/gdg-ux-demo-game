@@ -222,9 +222,9 @@ table.cmp td.tc b{color:#ffcf8a}
       <button class="tbtn primary" id="btnReplay">Play 30s</button>
     </div>
     <div class="tools">
-      <button class="tbtn tg" id="btnTouch" data-view="touch" aria-pressed="false" title="Touch heatmap: where your fingers tapped (blue to red)"><i class="sw"></i>Touch Map</button>
-      <button class="tbtn tg" id="btnGazeMap" data-view="gaze" aria-pressed="false" title="Gaze heatmap: where your eyes looked (violet to magenta)"><i class="sw"></i>Gaze Map</button>
-      <button class="tbtn tg" id="btnTrail" data-view="trail" aria-pressed="false" title="Arrows between Zone A, Zone B and the Game"><i class="sw"></i>Trail</button>
+      <button class="tbtn tg" id="btnTouch" data-view="touch" aria-pressed="true" title="Touch heatmap: where your fingers tapped (blue to red)"><i class="sw"></i>Touch Map</button>
+      <button class="tbtn tg" id="btnGazeMap" data-view="gaze" aria-pressed="true" title="Gaze heatmap: where your eyes looked (violet to magenta)"><i class="sw"></i>Gaze Map</button>
+      <button class="tbtn tg" id="btnTrail" data-view="trail" aria-pressed="true" title="Arrows between Zone A, Zone B and the Game"><i class="sw"></i>Trail</button>
       <button class="tbtn" id="btnCam" data-st="off" aria-pressed="false" title="Optional camera eye-gaze (no calibration dots)"><span class="dot"></span><span id="camTxt">Cam off</span></button>
     </div>
     <div class="legend" aria-label="Legend"><span class="lt"><b>Touch</b> <i></i> blue → red</span><span class="lg"><b>Gaze</b> <i></i> violet → magenta</span></div>
@@ -274,7 +274,6 @@ table.cmp td.tc b{color:#ffcf8a}
   </section>
 
   <div class="foot">
-    <a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
     <span>Touch and gaze maps are drawn only from your real touches and real camera detections in this session. Nothing is pre-filled. Ad GIFs are demo stickers via GIPHY.</span>
   </div>
 </main>
@@ -287,7 +286,7 @@ table.cmp td.tc b{color:#ffcf8a}
     <h4>Sessions per day (last 7 days, this device)</h4>
     <div class="chart" id="spChart"></div><div class="chart lab" id="spLab"></div>
     <p class="note" id="spNote"></p>
-    <p class="note hmst" id="hmSt1"></p><a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
+    <p class="note hmst" id="hmSt1"></p>
     <p class="note">Honest note: client-side GA4 <b>G-5H41CS4QKG</b> is write-only from static GitHub Pages. Every round start/complete streams live to GA4 Realtime as <b>mango_layout_session</b>, but reading GA4 totals back into the browser needs a backend / service-account proxy. The numbers here come only from this device's real session log.</p>
   </div>
 </div>
@@ -324,7 +323,7 @@ table.cmp td.tc b{color:#ffcf8a}
       <button class="tbtn" id="sSess">📊 Sessions</button>
     </div>
     <p class="note">Touch Map uses only real taps. Gaze Map uses only real camera detections (approximate, no calibration). With no taps or no camera, there is nothing to draw.</p>
-    <p class="note hmst" id="hmSt2"></p><a class="linkbtn" href="crowd-heatmap.html">View Live Crowd Heatmap →</a>
+    <p class="note hmst" id="hmSt2"></p>
   </div>
 </div>
 
@@ -341,7 +340,7 @@ table.cmp td.tc b{color:#ffcf8a}
   var layout = "l1";
   var S = null;                          // current round
   var RESULTS = { l1: null, l2: null };  // last finished round per layout (real data)
-  var view = { touch: false, gaze: false, trail: false };
+  var view = { touch: true, gaze: true, trail: true };
   function newRound() {
     return { phase: "idle", t0: 0, left: DUR, score: 0, combo: 0, best: 0, caught: 0, missed: 0,
       taps: [], zoneTaps: { A: 0, B: 0, G: 0 }, path: [], trans: {}, lastZone: null, hoverZone: null, hoverT: 0,
@@ -939,7 +938,7 @@ table.cmp td.tc b{color:#ffcf8a}
   if (window.ResizeObserver) { var rot = 0; new ResizeObserver(function () { clearTimeout(rot); rot = setTimeout(size, 30); }).observe(stage); }
   window.addEventListener("orientationchange", function () { setTimeout(size, 200); });
   var q = /[?&]layout=2/.test(location.search); setLayout(q ? "l2" : "l1", true);
-  size(); zonesUI(0); hmUI(); setTimeout(function () { hmLoad(); }, 2500);
+  size(); zonesUI(0); hmUI(); setTimeout(function () { hmLoad(); }, 2500); setTimeout(function () { startGaze(); }, 500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 })();
 </script>
