@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",Roboto,sans-serif;background:#0f3d14;color:#fff;touch-action:manipulation}
-#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#7ec8e3,#c8f0a0 70%,#5aa83a)}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#7ec8e3,#c8f0a0 70%,#5aa83a)}
 #hud{display:flex;justify-content:space-between;gap:6px;padding:10px 12px;background:rgba(0,0,0,.35);font-size:15px}
 #hud b{font-size:18px}
 #field{position:relative;flex:1;overflow:hidden}
@@ -249,7 +249,7 @@ window.applyLang = function (lang) {
     var el = document.createElement("div");
     el.className = "item" + (kind === "gold" ? " gold" : "");
     el.textContent = kind === "chilli" ? "🌶️" : "🥭";
-    var w = field.clientWidth, x = Math.random() * (w - 64);
+    var w = field.clientWidth || window.innerWidth, x = Math.max(0, Math.random() * (w - 64));
     var it = { el: el, kind: kind, x: x, y: -60, v: 120 + st.level * 55 + Math.random() * 60 };
     el.style.transform = "translate(" + x + "px,-60px)";
     el.addEventListener("pointerdown", function (e) { e.preventDefault(); hit(it); });
@@ -277,7 +277,7 @@ window.applyLang = function (lang) {
     st.timeLeft -= dt; st.spawnAcc += dt;
     var every = Math.max(0.3, 0.85 - st.level * 0.15);
     while (st.spawnAcc > every) { st.spawnAcc -= every; spawn(); }
-    var h = field.clientHeight;
+    var h = field.clientHeight || window.innerHeight;
     for (var i = st.items.length - 1; i >= 0; i--) {
       var it = st.items[i]; it.y += it.v * dt;
       it.el.style.transform = "translate(" + it.x + "px," + it.y + "px)";
