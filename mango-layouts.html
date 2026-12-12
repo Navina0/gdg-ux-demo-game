@@ -591,7 +591,7 @@ table.cmp td.tc b{color:#ffcf8a}
     if (view.gaze && R.gazePts.length) { drawHeat(R.gazePts, PALG, w, h, 200, 1); drawFix(R, w, h); }
     if (view.trail) drawTrail(R, w, h);
     if (view.gaze && !R.gazePts.length) hint("Gaze Map is empty: " + (GZ.on ? "no face detected yet, nothing recorded" : "camera is off, so no gaze is recorded"), w / 2, h - 28, "#e79bff", w);
-    window.__ML.overlayDrawn = { touch: view.touch && R.taps.length > 0, gaze: view.gaze && R.gazePts.length > 0, trail: view.trail && R.path.length > 0 };
+    if (window.__ML) window.__ML.overlayDrawn = { touch: view.touch && R.taps.length > 0, gaze: view.gaze && R.gazePts.length > 0, trail: view.trail && R.path.length > 0 };
   }
   function hint(txt, x, y, col, w) { ox.save(); ox.font = "600 11px Inter,system-ui,sans-serif"; ox.textAlign = "center"; var tw = Math.min(w - 12, ox.measureText(txt).width + 18);
     ox.fillStyle = "rgba(11,11,14,.82)"; ox.strokeStyle = col; ox.lineWidth = 1; ox.beginPath(); ox.roundRect ? ox.roundRect(x - tw / 2, y - 11, tw, 22, 11) : ox.rect(x - tw / 2, y - 11, tw, 22); ox.fill(); ox.stroke();
@@ -895,7 +895,7 @@ table.cmp td.tc b{color:#ffcf8a}
     $("spNote").textContent = a.length ? "First logged play: " + new Date(a[0].t).toLocaleString() + "." : "No sessions logged on this device yet. Play a round and it will appear here.";
     $("sessPanel").hidden = false;
   }
-  $("btnSess").onclick = showSess; $("sSess").onclick = showSess; $("spX").onclick = function () { $("sessPanel").hidden = true; };
+  if ($("btnSess")) $("btnSess").onclick = showSess; if ($("sSess")) $("sSess").onclick = showSess; if ($("spX")) $("spX").onclick = function () { $("sessPanel").hidden = true; };
   // ---------- snapshot of the summary -> PNG -> share / download + mailto (no backend, nothing is silently sent) ----------
   var MAIL = "jsnavina01@gmail.com";
   function snapshot() {
