@@ -391,7 +391,7 @@ table.cmp td.tc b{color:#ffcf8a}
     }, TEST ? 150 : 700);
   }
   function begin() {
-    $("startCard").hidden = true; S.phase = "play"; S.t0 = performance.now(); S.next = S.t0 + 300; S.last = S.t0;
+    $("startCard").hidden = true; size(); S.phase = "play"; S.t0 = performance.now(); S.next = S.t0 + 300; S.last = S.t0;
     $("btnReplay").textContent = "Replay";
     ev("mlayout_round_start", { layout: layout, gaze: GZ.on ? 1 : 0 }); sessionLog("start"); hmStart();
     requestAnimationFrame(loop);
@@ -938,7 +938,7 @@ table.cmp td.tc b{color:#ffcf8a}
   if (window.ResizeObserver) { var rot = 0; new ResizeObserver(function () { clearTimeout(rot); rot = setTimeout(size, 30); }).observe(stage); }
   window.addEventListener("orientationchange", function () { setTimeout(size, 200); });
   var q = /[?&]layout=2/.test(location.search); setLayout(q ? "l2" : "l1", true);
-  size(); zonesUI(0); hmUI(); setTimeout(function () { hmLoad(); }, 2500); setTimeout(function () { startGaze(); }, 500);
+  size(); zonesUI(0); hmUI(); setTimeout(function () { hmLoad(); }, 2500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 })();
 </script>
