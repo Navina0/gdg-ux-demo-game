@@ -5,47 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1b5e20">
 <title>Mango Catch · GDG UX Demo</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",Roboto,sans-serif;background:#0f3d14;color:#fff;touch-action:manipulation}
-#app{position:fixed;inset:0;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#7ec8e3,#c8f0a0 70%,#5aa83a)}
-#hud{display:flex;justify-content:space-between;gap:6px;padding:10px 12px;background:rgba(0,0,0,.35);font-size:15px}
-#hud b{font-size:18px}
-#field{position:relative;flex:1;overflow:hidden}
-.item{position:absolute;font-size:46px;line-height:1;user-select:none;cursor:pointer;will-change:transform;padding:6px}
-.item.gold{filter:drop-shadow(0 0 10px gold) drop-shadow(0 0 4px #ff0) saturate(1.6)}
-.item.hint{outline:3px dashed #fff;border-radius:50%}
-.pop{position:absolute;font-weight:800;font-size:22px;pointer-events:none;animation:pop .6s ease-out forwards;text-shadow:0 1px 3px #000}
-@keyframes pop{to{transform:translateY(-40px);opacity:0}}
-#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:rgba(0,0,0,.35)}
-.ctl{padding:12px 4px;border:0;border-radius:12px;background:#ffffffdd;color:#1b5e20;font-weight:700;font-size:14px}
-.ctl:active{transform:scale(.96)}
-.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:5;padding:20px}
-.overlay.show{display:flex}
-.card{background:#fff;color:#1b3d1b;border-radius:20px;padding:24px 20px;text-align:center;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.card h1{margin:4px 0 8px;font-size:30px}.card h2{margin:4px 0 10px}
-.big{font-size:64px;font-weight:800}
-.how{font-size:14px;color:#456}
-.primary,.secondary{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:800;margin-top:10px}
-.primary{background:#ff9800;color:#fff}.secondary{background:#e8f5e9;color:#1b5e20}
-.small{font-size:13px}.small a{color:#1b5e20}
-.best{font-size:14px;color:#456}
-#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;padding:10px 14px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
-#foot{position:absolute;bottom:62px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;z-index:6;pointer-events:none}
-.credit{font-size:10px;opacity:.45;color:#123}
-#btnLang{pointer-events:auto;font-size:10px;padding:3px 6px;border:1px solid #0002;border-radius:6px;background:#ffffff40;color:#123a;opacity:.6}
-</style>
+<link rel="stylesheet" href="style.css?v=20261128b">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5H41CS4QKG"></script>
+<!-- Microsoft Clarity: heat maps + session recordings (project "Mango Catch") -->
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z5u9dwxkxk");</script>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="stat"><span data-i18n="score">Score</span> <b id="score">0</b></div>
-    <div class="stat"><span data-i18n="level">Level</span> <b id="level">1</b>/<span id="levels">3</span></div>
-    <div class="stat"><span data-i18n="time">Time</span> <b id="time">20</b></div>
+    <div class="stat"><span data-i18n="level">Level</span> <b id="level">1</b>/<span id="levels">2</span></div>
+    <div class="stat"><span data-i18n="time">Time</span> <b id="time">30</b></div>
     <div class="stat" id="lives">❤️❤️❤️</div>
+    <div class="stat player" id="hudName" title="Player"></div>
   </header>
 
-  <main id="field" aria-label="game area"></main>
+  <main id="field" aria-label="game area"><div id="combo" class="combo" aria-live="polite"></div></main>
 
   <nav id="controls">
     <button id="btnPause" class="ctl" data-i18n="pause">Pause</button>
@@ -57,13 +32,37 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
   <!-- Start screen -->
   <section id="start" class="overlay show">
     <div class="card">
-      <div class="big">🥭</div>
+      <div class="big dead-bait bait-mango" data-bait="big_mango" title="Tap me">🥭</div>
       <h1 data-i18n="title">Mango Catch</h1>
       <p data-i18n="tagline">Tap the mangoes, avoid the chillies!</p>
-      <p class="how" data-i18n="how">Tap 🥭 = +1, glowing 🥭 = +3, 🌶️ = lose a life. 3 levels, 20 seconds each.</p>
-      <button id="btnStart" class="primary" data-i18n="start">Start</button>
+      <p class="how" data-i18n="how">Tap 🥭 = +1, glowing 🥭 = +3, 🌶️ = lose a life. 2 levels, 30 seconds each.</p>
+      <label class="name-label" for="playerName" data-i18n="yourName">Your name</label>
+      <input id="playerName" class="name-input" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="go" spellcheck="false" placeholder="Your name" data-i18n-ph="yourName" aria-describedby="nameNote">
+      <p id="nameNote" class="name-note" data-i18n="nameWarning">Your name will be shown on the public leaderboard.</p>
+      <button id="btnStart" class="primary" data-track="quick_play" data-i18n="quickPlay">▶ Quick Play</button>
+      <!-- "Two ways to do one thing" (like "Scan charger" vs "Enter charger ID"): which path do people really use? -->
+      <button id="btnChooseMode" class="linkish" data-track="choose_mode" data-i18n="chooseMode">Choose mode / Enter code</button>
+      <div id="modePanel" class="mode-panel" hidden>
+        <div class="modes" role="radiogroup">
+          <label><input type="radio" name="mode" value="classic" checked> <span data-i18n="modeClassic">🥭 Classic</span></label>
+          <label><input type="radio" name="mode" value="night"> <span data-i18n="modeNight">🌙 Night look</span></label>
+        </div>
+        <input id="roomCode" class="name-input code-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code (optional)" data-i18n-ph="roomCode">
+        <button id="btnStartMode" class="secondary" data-track="choose_mode_start" data-i18n="startMode">Start game</button>
+      </div>
+      <!-- Deliberately slow "rage-click" bait: no feedback for ~3 s -->
+      <button id="btnBonus" class="bonus" data-track="daily_bonus" data-i18n="dailyBonus">🎁 Daily bonus</button>
       <p class="best"><span data-i18n="best">Best</span>: <b id="bestScore">0</b></p>
+      <!-- Deliberately hard to discover: tiny, low-contrast leaderboard link -->
+      <p class="hidden-feature"><a id="lnkLbStart" href="leaderboard.html?from=start" data-i18n="lbLinkQuiet">leaderboard</a></p>
     </div>
+  </section>
+
+  <!-- Waiting for a leaderboard session (sleeping free Render server) -->
+  <section id="waking" class="overlay">
+    <div class="card"><h2 data-i18n="waking">Connecting to the leaderboard…</h2>
+      <p data-i18n="wakingNote">The free server is waking up (this can take up to a minute). The game starts as soon as it is ready.</p>
+      <button id="btnPlayNow" class="secondary" data-i18n="playNow">Play now (score saved on this device only)</button></div>
   </section>
 
   <!-- Level complete -->
@@ -82,285 +81,41 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
     <div class="card">
       <h2 id="overTitle">Game Over</h2>
       <p id="overReason"></p>
+      <p id="overName" class="over-name"></p>
       <div class="big" id="finalScore">0</div>
+      <p id="newBest" class="new-best" hidden></p>
+      <p id="firstMsg" class="first-msg" data-i18n="firstFinisher" hidden>🥇 You are the first to finish all 2 levels!</p>
+      <p id="submitStatus" class="status"></p>
       <button id="btnShare" class="primary" data-i18n="share">Share score</button>
       <button id="btnAgain" class="secondary" data-i18n="playAgain">Play again</button>
-      <p class="small"><a href="leaderboard.html" data-i18n="seeData">See the leaderboard →</a></p>
+      <p class="small"><a id="lnkLbOver" href="leaderboard.html?from=game_over" data-i18n="viewLb">View leaderboard →</a> · <a href="dashboard.html" data-i18n="seeData">See the analytics →</a></p>
     </div>
   </section>
 
   <div id="toast"></div>
+  <div id="rules" class="rules" role="dialog" aria-labelledby="rulesTitle" hidden>
+    <button class="rules-x" aria-label="Close">✕</button>
+    <h3 id="rulesTitle" data-i18n="rulesTitle">Points</h3>
+    <ul>
+      <li data-i18n="ruleMango">🥭 Mango +1</li>
+      <li data-i18n="ruleGold">✨ Glowing mango +3</li>
+      <li data-i18n="ruleChilli">🌶️ Chilli −1 life</li>
+      <li data-i18n="ruleApple">🍎 Apple −2 points</li>
+    </ul>
+  </div>
 
+  <!-- The deliberately UNDERUSED feature: tiny, low-contrast, bottom corner -->
   <footer id="foot">
-    <span class="credit">GDG DevFest Coimbatore 2026</span>
+    <span class="credit dead-bait bait-credit" data-bait="footer_credit">GDG · Beyond the UI</span>
     <button id="btnLang" aria-label="Change language" title="Language">EN · த</button>
   </footer>
 </div>
-
-<script>
-// ---- CONFIG ----
-window.GAME_CONFIG = {
-  MIXPANEL_TOKEN: "YOUR_MIXPANEL_PROJECT_TOKEN",
-  MIXPANEL_API_HOST: "https://api-js.mixpanel.com",
-  FIREBASE_CONFIG: null,
-  GAME_NAME: "mango_catch",
-  LEVELS: 3,
-  LEVEL_SECONDS: 20,
-  LIVES: 3
-};
-</script>
-
-<script>
-// ---- ANALYTICS ----
-(function () {
-  var cfg = window.GAME_CONFIG || {};
-  var PLACEHOLDER = "YOUR_MIXPANEL_PROJECT_TOKEN";
-  var params = new URLSearchParams(location.search);
-  var urlToken = params.get("mp_token");
-  if (urlToken) { try { localStorage.setItem("mp_token", urlToken); } catch (e) {} }
-  var token = urlToken || (function(){ try { return localStorage.getItem("mp_token"); } catch(e){ return null; } })() || cfg.MIXPANEL_TOKEN;
-  var mpEnabled = !!token && token !== PLACEHOLDER;
-
-  function sid() {
-    try {
-      var s = sessionStorage.getItem("demo_session_id");
-      if (!s) { s = "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem("demo_session_id", s); }
-      return s;
-    } catch (e) { return "s_anon"; }
-  }
-  var SESSION = sid();
-  var queue = [];
-
-  if (mpEnabled) {
-    var s = document.createElement("script");
-    s.src = "https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";
-    s.async = true;
-    s.onload = function () {
-      try {
-        window.mixpanel.init(token, { api_host: cfg.MIXPANEL_API_HOST || "https://api-js.mixpanel.com", track_pageview: false, persistence: "localStorage" });
-        window.mixpanel.register({ game: cfg.GAME_NAME, demo_session_id: SESSION, source: params.get("utm_source") || "direct" });
-        queue.forEach(function (q) { window.mixpanel.track(q[0], q[1]); });
-        queue = [];
-      } catch (e) { console.warn("Mixpanel init failed", e); }
-    };
-    document.head.appendChild(s);
-  }
-
-  function localLog(name, props) {
-    try {
-      var log = JSON.parse(localStorage.getItem("demo_events") || "[]");
-      log.push({ event: name, time: Date.now(), session: SESSION, props: props || {} });
-      if (log.length > 2000) log = log.slice(-2000);
-      localStorage.setItem("demo_events", JSON.stringify(log));
-    } catch (e) {}
-  }
-
-  window.track = function (name, props) {
-    props = Object.assign({ lang: (window.currentLang || "en") }, props || {});
-    localLog(name, props);
-    if (!mpEnabled) return;
-    if (window.mixpanel && window.mixpanel.track && window.mixpanel.__loaded) window.mixpanel.track(name, props);
-    else queue.push([name, props]);
-  };
-})();
-</script>
-
-<script>
-// ---- I18N ----
-window.I18N = {
-  en: {
-    title: "Mango Catch", tagline: "Tap the mangoes, avoid the chillies!",
-    how: "Tap 🥭 = +1, glowing 🥭 = +3, 🌶️ = lose a life. 3 levels, 20 seconds each.",
-    start: "Start", score: "Score", level: "Level", time: "Time", best: "Best",
-    pause: "Pause", resume: "Resume", paused: "Paused", hint: "Hint",
-    soundOn: "Sound: On", soundOff: "Sound: Off", restart: "Restart",
-    levelComplete: "Level complete!", nextLevel: "Get ready for level {n} — faster!",
-    gameOver: "Game Over", youWon: "You finished all levels!", outOfLives: "Out of lives",
-    share: "Share score", playAgain: "Play again", seeData: "See the leaderboard →",
-    hintText: "Hint: glowing mangoes are worth 3 points — chase those first!",
-    shareText: "I scored {n} in Mango Catch! Can you beat me?", copied: "Score copied — paste it anywhere!",
-    langChanged: "Language: English"
-  },
-  ta: {
-    title: "மாம்பழம் பிடி", tagline: "மாம்பழங்களைத் தட்டுங்கள், மிளகாய்களைத் தவிர்க்கவும்!",
-    how: "🥭 தட்டினால் +1, ஒளிரும் 🥭 +3, 🌶️ தட்டினால் ஒரு உயிர் போகும். 3 நிலைகள், ஒவ்வொன்றும் 20 வினாடிகள்.",
-    start: "தொடங்கு", score: "மதிப்பெண்", level: "நிலை", time: "நேரம்", best: "சிறந்தது",
-    pause: "இடைநிறுத்து", resume: "தொடர்", paused: "இடைநிறுத்தப்பட்டது", hint: "குறிப்பு",
-    soundOn: "ஒலி: ஆன்", soundOff: "ஒலி: ஆஃப்", restart: "மறுதொடக்கம்",
-    levelComplete: "நிலை முடிந்தது!", nextLevel: "நிலை {n}-க்கு தயாராகுங்கள் — இன்னும் வேகம்!",
-    gameOver: "ஆட்டம் முடிந்தது", youWon: "எல்லா நிலைகளையும் முடித்தீர்கள்!", outOfLives: "உயிர்கள் தீர்ந்தன",
-    share: "மதிப்பெண்ணைப் பகிர்", playAgain: "மீண்டும் விளையாடு", seeData: "லீடர்போர்டு பார் →",
-    hintText: "குறிப்பு: ஒளிரும் மாம்பழங்களுக்கு 3 புள்ளிகள் — அவற்றை முதலில் பிடியுங்கள்!",
-    shareText: "மாம்பழம் பிடி ஆட்டத்தில் நான் {n} மதிப்பெண் பெற்றேன்! உங்களால் முறியடிக்க முடியுமா?",
-    copied: "மதிப்பெண் நகலெடுக்கப்பட்டது!", langChanged: "மொழி: தமிழ்"
-  }
-};
-window.t = function (key, vars) {
-  var s = (I18N[window.currentLang] || I18N.en)[key] || I18N.en[key] || key;
-  if (vars) Object.keys(vars).forEach(function (k) { s = s.replace("{" + k + "}", vars[k]); });
-  return s;
-};
-window.applyLang = function (lang) {
-  window.currentLang = lang;
-  document.documentElement.lang = lang;
-  document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
-  try { localStorage.setItem("lang", lang); } catch (e) {}
-};
-</script>
-
-<script>
-// ---- GAME ----
-(function () {
-  var C = window.GAME_CONFIG;
-  var $ = function (id) { return document.getElementById(id); };
-  var field = $("field");
-  var st = { running: false, paused: false, level: 1, score: 0, lives: C.LIVES, timeLeft: C.LEVEL_SECONDS,
-             items: [], last: 0, spawnAcc: 0, sound: true, startedAt: 0, hintsUsed: 0 };
-  var best = +(localStorage.getItem("best") || 0);
-  $("bestScore").textContent = best; $("levels").textContent = C.LEVELS;
-
-  applyLang(localStorage.getItem("lang") || "en");
-  track("app_opened", { referrer: document.referrer || "direct", screen_w: innerWidth });
-
-  var ac = null;
-  function beep(freq, dur) {
-    if (!st.sound) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = freq; o.type = "triangle"; g.gain.value = 0.08;
-      o.connect(g); g.connect(ac.destination); o.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (dur || 0.12));
-      o.stop(ac.currentTime + (dur || 0.12));
-    } catch (e) {}
-  }
-
-  function show(id, on) { $(id).classList.toggle("show", !!on); }
-  function toast(msg, ms) { var el = $("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function(){ el.style.display = "none"; }, ms || 2000); }
-  function hud() {
-    $("score").textContent = st.score; $("level").textContent = st.level;
-    $("time").textContent = Math.max(0, Math.ceil(st.timeLeft));
-    $("lives").textContent = "❤️".repeat(Math.max(0, st.lives)) + "🤍".repeat(Math.max(0, C.LIVES - st.lives));
-  }
-  function clearItems() { st.items.forEach(function (it) { it.el.remove(); }); st.items = []; }
-
-  function spawn() {
-    var r = Math.random(), kind = r < 0.12 ? "gold" : (r < 0.12 + 0.18 + st.level * 0.05 ? "chilli" : "mango");
-    var el = document.createElement("div");
-    el.className = "item" + (kind === "gold" ? " gold" : "");
-    el.textContent = kind === "chilli" ? "🌶️" : "🥭";
-    var w = field.clientWidth || window.innerWidth, x = Math.max(0, Math.random() * (w - 64));
-    var it = { el: el, kind: kind, x: x, y: -60, v: 120 + st.level * 55 + Math.random() * 60 };
-    el.style.transform = "translate(" + x + "px,-60px)";
-    el.addEventListener("pointerdown", function (e) { e.preventDefault(); hit(it); });
-    field.appendChild(el); st.items.push(it);
-  }
-
-  function popText(it, txt, color) {
-    var p = document.createElement("div"); p.className = "pop"; p.textContent = txt; p.style.color = color;
-    p.style.left = (it.x + 10) + "px"; p.style.top = it.y + "px"; field.appendChild(p);
-    setTimeout(function () { p.remove(); }, 650);
-  }
-
-  function hit(it) {
-    if (!st.running || st.paused) return;
-    if (it.kind === "chilli") { st.lives--; beep(160, 0.25); popText(it, "−❤️", "#ff5252"); if (navigator.vibrate) navigator.vibrate(60); }
-    else { var pts = it.kind === "gold" ? 3 : 1; st.score += pts; beep(it.kind === "gold" ? 990 : 660); popText(it, "+" + pts, it.kind === "gold" ? "gold" : "#fff"); }
-    it.el.remove(); st.items.splice(st.items.indexOf(it), 1); hud();
-    if (st.lives <= 0) endGame("out_of_lives");
-  }
-
-  function loop(ts) {
-    if (!st.running) return;
-    if (st.paused) { st.last = ts; return requestAnimationFrame(loop); }
-    var dt = st.last ? Math.min(0.05, (ts - st.last) / 1000) : 0; st.last = ts;
-    st.timeLeft -= dt; st.spawnAcc += dt;
-    var every = Math.max(0.3, 0.85 - st.level * 0.15);
-    while (st.spawnAcc > every) { st.spawnAcc -= every; spawn(); }
-    var h = field.clientHeight || window.innerHeight;
-    for (var i = st.items.length - 1; i >= 0; i--) {
-      var it = st.items[i]; it.y += it.v * dt;
-      it.el.style.transform = "translate(" + it.x + "px," + it.y + "px)";
-      if (it.y > h) { it.el.remove(); st.items.splice(i, 1); }
-    }
-    hud();
-    if (st.timeLeft <= 0) return levelDone();
-    requestAnimationFrame(loop);
-  }
-
-  function startLevel() {
-    st.timeLeft = C.LEVEL_SECONDS; st.last = 0; st.spawnAcc = 0; st.running = true; st.paused = false;
-    track("level_started", { level: st.level });
-    hud(); requestAnimationFrame(loop);
-  }
-
-  function levelDone() {
-    st.running = false; clearItems();
-    track("level_completed", { level: st.level, score: st.score, lives_left: st.lives });
-    if (st.level >= C.LEVELS) return endGame("completed");
-    st.level++; beep(880, 0.3);
-    $("levelUpText").textContent = t("nextLevel", { n: st.level }); show("levelUp", true);
-    setTimeout(function () { show("levelUp", false); startLevel(); }, 1600);
-  }
-
-  function startGame(via) {
-    st.level = 1; st.score = 0; st.lives = C.LIVES; st.hintsUsed = 0; st.startedAt = Date.now();
-    clearItems(); ["start", "over", "paused", "levelUp"].forEach(function (id) { show(id, false); });
-    track("game_started", { via: via || "start_button", sound_on: st.sound });
-    startLevel();
-  }
-
-  function endGame(reason) {
-    st.running = false; clearItems();
-    if (st.score > best) { best = st.score; localStorage.setItem("best", best); $("bestScore").textContent = best; }
-    track("game_over", { reason: reason, score: st.score, level_reached: st.level,
-                         levels_completed: reason === "completed" ? C.LEVELS : st.level - 1,
-                         duration_s: Math.round((Date.now() - st.startedAt) / 1000), hints_used: st.hintsUsed });
-    $("overTitle").textContent = t(reason === "completed" ? "youWon" : "gameOver");
-    $("overReason").textContent = reason === "completed" ? "" : t("outOfLives");
-    $("finalScore").textContent = st.score; show("over", true);
-  }
-
-  $("btnStart").onclick = function () { beep(520); startGame("start_button"); };
-  $("btnAgain").onclick = function () { track("restart_clicked", { from: "game_over", prev_score: st.score }); startGame("play_again"); };
-  $("btnRestart").onclick = function () {
-    if (!st.running && !$("over").classList.contains("show")) return;
-    track("restart_clicked", { from: "in_game", level: st.level, prev_score: st.score }); startGame("restart");
-  };
-  function pause() {
-    if (!st.running || st.paused) return;
-    st.paused = true; show("paused", true); track("pause_clicked", { level: st.level, time_left: Math.ceil(st.timeLeft) });
-  }
-  $("btnPause").onclick = pause;
-  $("btnResume").onclick = function () { st.paused = false; show("paused", false); track("resume_clicked", { level: st.level }); };
-  document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
-  $("btnHint").onclick = function () {
-    st.hintsUsed++; toast(t("hintText"), 2600);
-    st.items.forEach(function (it) { if (it.kind === "gold") it.el.classList.add("hint"); });
-    track("hint_clicked", { level: st.level, in_game: st.running });
-  };
-  $("btnSound").onclick = function () {
-    st.sound = !st.sound; $("btnSound").setAttribute("data-i18n", st.sound ? "soundOn" : "soundOff");
-    $("btnSound").textContent = t(st.sound ? "soundOn" : "soundOff"); beep(440);
-    track("sound_toggled", { sound_on: st.sound, level: st.level, in_game: st.running });
-  };
-  $("btnShare").onclick = function () {
-    var text = t("shareText", { n: st.score }), url = location.origin + location.pathname;
-    var method = "clipboard";
-    if (navigator.share) { method = "native"; navigator.share({ title: t("title"), text: text, url: url }).catch(function(){}); }
-    else if (navigator.clipboard) { navigator.clipboard.writeText(text + " " + url).then(function(){ toast(t("copied")); }, function(){ toast(text); }); }
-    else toast(text);
-    track("share_clicked", { score: st.score, method: method });
-  };
-  $("btnLang").onclick = function () {
-    var from = window.currentLang, to = from === "en" ? "ta" : "en";
-    track("language_switch_clicked", { from: from, to: to, screen: st.running ? "game" : ($("over").classList.contains("show") ? "game_over" : "start") });
-    applyLang(to);
-    $("btnSound").textContent = t(st.sound ? "soundOn" : "soundOff");
-    toast(t("langChanged"));
-  };
-  hud();
-})();
-</script>
+<script src="config.js?v=20261128b"></script>
+<script src="analytics.js?v=20261128b"></script>
+<script src="observability.js?v=20261128b"></script>
+<script src="i18n.js?v=20261128b"></script>
+<script src="lb.js?v=20261128b"></script>
+<script src="scores.js?v=20261128b"></script>
+<script src="game.js?v=20261128b"></script>
 </body>
 </html>
