@@ -354,7 +354,9 @@ table.cmp td.tc b{color:#ffcf8a}
   var W = 0, H = 0, DPR = 1, basket = { x: 0, tx: 0, w: 90, h: 34 };
   function size() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    var r = cv.getBoundingClientRect();
+    W = r.width || cv.offsetWidth || cv.parentElement.offsetWidth || 300;
+    H = r.height || cv.offsetHeight || cv.parentElement.offsetHeight || 400;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     basket.w = Math.max(74, Math.min(130, W * 0.22)); basket.h = basket.w * 0.38;
     if (!basket.x) basket.x = basket.tx = W / 2;
@@ -499,6 +501,7 @@ table.cmp td.tc b{color:#ffcf8a}
   function burst(x, y, golden) { var n = RM ? 6 : 16; for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, s = 60 + Math.random() * 160; S.parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 1, c: golden ? "#fff1b8" : (Math.random() < .5 ? "#f2a33a" : "#f3dfae") }); } }
   function loop(now) {
     if (S.phase !== "play") return;
+    if (!W || !H) { size(); if (!W || !H) { requestAnimationFrame(loop); return; } }
     var dt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
     S.left = Math.max(0, DUR - (now - S.t0));
     if (keys.ArrowLeft) basket.tx = Math.max(basket.w / 2, basket.tx - 520 * dt);
